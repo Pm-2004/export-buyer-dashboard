@@ -321,6 +321,32 @@ app.get('/api/export-csv', async (req, res) => {
   }
 });
 
+// 10b. Add Single Buyer Manually
+app.post('/api/leads/manual', async (req, res) => {
+  try {
+    const { company_name, contact_name, email, phone, website, location, product_category, source } = req.body;
+    if (!company_name || !company_name.trim()) {
+      return res.status(400).json({ error: 'Company name is required.' });
+    }
+    const outcome = await insertLead({
+      company_name,
+      contact_name,
+      email,
+      phone,
+      website,
+      location,
+      product_category: product_category || 'Home Decor',
+      source: source || 'Direct Entry'
+    });
+    if (outcome.duplicate) {
+      return res.status(409).json({ error: 'This buyer already exists in your ledger (duplicate blocked).' });
+    }
+    res.json({ message: `Added ${company_name.trim()} to your buyer ledger.`, id: outcome.id });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // 11. Delete Lead & Reset Demo
 app.delete('/api/leads/:id', async (req, res) => {
   try {

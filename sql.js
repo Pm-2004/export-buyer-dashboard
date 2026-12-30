@@ -148,4 +148,83 @@ async function insertLead(lead) {
   return { inserted: true, duplicate: false, id: result.lastID };
 }
 
-module.exports = { run, get, all, initDb, insertLead, normalizeDomain };
+async function bulkInsertLeads(leads) {
+  const existingRows = await all(`SELECT email, domain FROM leads`);
+  const existingEmails = new Set(existingRows.map((r) => r.email).filter(Boolean));
+  const existingDomains = new Set(existingRows.map((r) => r.domain).filter(Boolean));
+
+  let inserted = 0;
+  let duplicatesSkipped = 0;
+
+  db.run('BEGIN TRANSACTION');
+  const stmt = db.prepare(
+    `INSERT INTO leads
+      (company_name, contact_name, email, phone, website, domain, location, product_category, source, email_status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+
+  try {
+    for (const lead of leads) {
+      const companyName = (lead.company_name || '').trim();
+      if (!companyName) continue;
+
+      const email = lead.email && lead.email.trim() ? lead.email.trim().toLowerCase() : null;
+      const website = (lead.website || '').trim();
+      const domain = normalizeDomain(website);
+
+      if ((email && existingEmails.has(email)) || (!email && domain && existingDomains.has(domain))) {
+        duplicatesSkipped++;
+        continue;
+      }
+
+      if (email) existingEmails.add(email);
+      if (domain) existingDomains.add(domain);
+
+      stmt.run([
+        companyName,
+        (lead.contact_name || '').trim(),
+        email,
+        (lead.phone || '').trim(),
+        website,
+        domain,
+        (lead.location || '').trim(),
+        (lead.product_category || '').trim(),
+        (lead.source || 'Manual').trim(),
+        email ? 'Pending' : 'Missing'
+      ]);
+      inserted++;
+    }
+
+    if (duplicatesSkipped > 0) {
+      db.run(`UPDATE meta_stats SET value = value + ? WHERE key = 'duplicates_blocked'`, [duplicatesSkipped]);
+    }
+    db.run('COMMIT');
+  } catch (err) {
+    db.run('ROLLBACK');
+    throw err;
+  } finally {
+    stmt.free();
+  }
+
+  saveDb();
+  return { inserted, duplicatesSkipped };
+}
+
+async function bulkUpdateEmailStatuses(updates) {
+  db.run('BEGIN TRANSACTION');
+  const stmt = db.prepare(`UPDATE leads SET email_status = ? WHERE id = ?`);
+  try {
+    for (const u of updates) {
+      stmt.run([u.status, u.id]);
+    }
+    db.run('COMMIT');
+  } catch (err) {
+    db.run('ROLLBACK');
+    throw err;
+  } finally {
+    stmt.free();
+  }
+  saveDb();
+}
+
+module.exports = { run, get, all, initDb, insertLead, bulkInsertLeads, bulkUpdateEmailStatuses, normalizeDomain };
