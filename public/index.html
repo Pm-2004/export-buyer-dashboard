@@ -3,243 +3,633 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Export Buyer Discovery & Outreach Dashboard</title>
+  <title>KalaSetu — Export Buyer Trade Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --ink: #1C1917;
+      --ink-muted: #57534E;
+      --terracotta: #C2410C;
+      --teal: #0F766E;
+      --marigold: #D97706;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background-color: #F4EFE6;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+    /* Atmospheric layered showroom backdrop */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(217, 119, 6, 0.16), transparent 45%),
+        radial-gradient(circle at 88% 15%, rgba(15, 118, 110, 0.18), transparent 42%),
+        radial-gradient(circle at 75% 88%, rgba(194, 65, 12, 0.14), transparent 48%),
+        linear-gradient(135deg, #F7F2E8 0%, #EFE8DC 55%, #E9F0EE 100%);
+    }
+    .ambient-photo {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: url('/images/hero-craft.png');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.11;
+      filter: saturate(1.15) contrast(1.02);
+      pointer-events: none;
+    }
+    .hero-banner {
+      background-image:
+        linear-gradient(112deg, rgba(24, 20, 18, 0.88) 0%, rgba(124, 45, 18, 0.72) 52%, rgba(15, 118, 110, 0.62) 100%),
+        url('/images/hero-craft.png');
+      background-size: cover;
+      background-position: center 58%;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 218, 205, 0.9);
+      box-shadow: 0 4px 20px -6px rgba(28, 25, 23, 0.08);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px -10px rgba(28, 25, 23, 0.14);
+      border-color: rgba(194, 65, 12, 0.35);
+    }
+    .font-serif-display { font-family: 'Fraunces', Georgia, serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    .view-panel { display: none; animation: fadeSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+    .view-panel.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .row-enter { animation: rowFade 0.25s ease forwards; }
+    @keyframes rowFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(194, 65, 12, 0.13), rgba(217, 119, 6, 0.06));
+      color: #1C1917;
+      font-weight: 600;
+      border-left: 3px solid #C2410C;
+    }
+    .nav-item.active svg { color: #C2410C; }
+    .drawer-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer-panel { transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+    .drawer-backdrop.open .drawer-panel { transform: translateX(0); }
+    .dropzone.dragover { border-color: #C2410C; background-color: #FFF7ED; }
+    .preset-card.selected { ring: 2px; border-color: #C2410C; box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.22); }
+    .spinner {
+      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%; display: inline-block;
+      animation: spin 0.65s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 9999px; background: #34D399;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      animation: pulseRing 2s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
-  <!-- Header -->
-  <header class="bg-slate-900 text-white shadow">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-bold tracking-tight">Export Buyer Discovery & Outreach Dashboard</h1>
-        <p class="text-xs text-slate-300">API Discovery • Website Scraping • MX Validation • Gemini AI B2B Classification • Gmail Outreach</p>
+<body class="min-h-screen flex flex-col lg:flex-row">
+  <div class="ambient-bg"></div>
+  <div class="ambient-photo"></div>
+
+  <!-- Left Trade Desk Sidebar -->
+  <aside class="w-full lg:w-64 bg-white/85 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-[#E2DACD] flex flex-col justify-between shrink-0 z-20">
+    <div>
+      <div class="px-5 py-5 border-b border-[#E8E1D5] flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#C2410C] via-[#B45309] to-[#0F766E] text-white flex items-center justify-center font-serif-display text-xl font-bold shadow-sm">
+          K
+        </div>
+        <div>
+          <h1 class="font-serif-display text-lg font-semibold leading-tight text-[#1C1917]">KalaSetu</h1>
+          <p class="text-[11px] text-[#0F766E] font-medium tracking-wide uppercase">Export Trade Desk</p>
+        </div>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button id="btnSeedDemo" class="bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
-          Load Sample Data
+
+      <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto">
+        <button data-view="overview" class="nav-item active flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#57534E] hover:bg-[#F5F0E6] transition whitespace-nowrap">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            Overview
+          </span>
         </button>
-        <a href="/api/export-csv" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
-          Export CSV
+
+        <button data-view="prospecting" class="nav-item flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#57534E] hover:bg-[#F5F0E6] transition whitespace-nowrap">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+            Find Buyers
+          </span>
+        </button>
+
+        <button data-view="ledger" class="nav-item flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#57534E] hover:bg-[#F5F0E6] transition whitespace-nowrap">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+            Buyer Ledger
+          </span>
+          <span id="navLeadCount" class="font-mono-code text-[11px] bg-[#FEF3C7] text-[#92400E] px-1.5 py-0.5 rounded font-medium">0</span>
+        </button>
+
+        <button data-view="outreach" class="nav-item flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#57534E] hover:bg-[#F5F0E6] transition whitespace-nowrap">
+          <span class="flex items-center gap-2.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            Outreach Desk
+          </span>
+          <span id="navSentCount" class="font-mono-code text-[11px] bg-[#CCFBF1] text-[#0F766E] px-1.5 py-0.5 rounded font-medium">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="p-4 border-t border-[#E8E1D5] space-y-2.5 hidden lg:block bg-[#FAF7F1]/70">
+      <div class="flex items-center gap-2 text-[11px] text-[#0F766E] font-medium">
+        <span class="pulse-dot"></span>
+        <span>India → US Trade Corridor</span>
+      </div>
+      <p class="text-[11px] text-[#6B655E] leading-relaxed">
+        Focus: <span class="text-[#1C1917] font-medium">Singing Bowls, Brass Lamps & Artisan Decor</span>
+      </p>
+      <div class="flex gap-2 pt-1">
+        <a href="/api/export-csv" class="flex-1 text-center text-xs font-medium border border-[#D6CEC0] bg-white hover:bg-[#F5EFE5] text-[#1C1917] py-2 rounded-lg transition">
+          Export Sheet
         </a>
-        <button id="btnReset" class="bg-slate-700 hover:bg-rose-600 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
-          Reset DB
+        <button id="btnResetSide" class="text-xs font-medium border border-[#E5DDD0] hover:border-[#9F1239] hover:text-[#9F1239] text-[#6B655E] px-3 py-2 rounded-lg transition">
+          Reset
         </button>
       </div>
     </div>
-  </header>
+  </aside>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- Status Banner -->
-    <div id="statusBanner" class="hidden rounded-lg px-4 py-3 text-sm font-medium border"></div>
-
-    <!-- KPI Cards -->
-    <section class="grid grid-cols-2 md:grid-cols-5 gap-4">
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-        <p class="text-xs font-medium text-slate-500 uppercase">Total Leads</p>
-        <p id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-        <p class="text-xs font-medium text-slate-500 uppercase">Valid Emails</p>
-        <p id="kpiValid" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-        <p class="text-xs font-medium text-slate-500 uppercase">B2B Buyers (AI)</p>
-        <p id="kpiB2b" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
-        <p class="text-xs font-medium text-slate-500 uppercase">Duplicates Blocked</p>
-        <p id="kpiDupes" class="text-2xl font-bold text-amber-600 mt-1">0</p>
-      </div>
-      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 col-span-2 md:col-span-1">
-        <p class="text-xs font-medium text-slate-500 uppercase">Emails Sent</p>
-        <p id="kpiSent" class="text-2xl font-bold text-sky-600 mt-1">0</p>
-      </div>
-    </section>
-
-    <!-- Discovery + Chart -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Buyer Discovery & CSV Import -->
-      <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-5">
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Context Bar -->
+    <header class="bg-white/75 backdrop-blur-md border-b border-[#E2DACD] sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-semibold text-slate-900">1. Automated Buyer Discovery (API + Scraper)</h2>
-          <p class="text-xs text-slate-500 mb-3">Narrow by Country → State → City to find showrooms, wholesalers, and wellness stores.</p>
-          <form id="discoverForm" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            <input id="inputProduct" type="text" value="Singing Bowls" placeholder="Product (e.g. Singing Bowls)" required class="border rounded-lg px-3 py-2 text-sm" />
-            <input id="inputCountry" type="text" value="United States" placeholder="Country" required class="border rounded-lg px-3 py-2 text-sm" />
-            <input id="inputState" type="text" value="Texas" placeholder="State (optional)" class="border rounded-lg px-3 py-2 text-sm" />
-            <input id="inputCity" type="text" value="Houston" placeholder="City (optional)" class="border rounded-lg px-3 py-2 text-sm" />
-            <div class="sm:col-span-2 md:col-span-4 flex items-center gap-3">
-              <button type="submit" id="btnDiscover" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
-                Discover Buyers
-              </button>
-              <span class="text-xs text-slate-500">Uses SerpApi Google Maps + scrapes websites for emails</span>
+          <h2 id="viewTitle" class="font-serif-display text-xl font-semibold text-[#1C1917]">Trade Overview</h2>
+          <p id="viewSubtitle" class="text-xs text-[#6B655E]">Track buyer sourcing, domain checks, B2B qualification, and catalog outreach.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnSeedDemo" class="inline-flex items-center gap-1.5 bg-white border border-[#D6CEC0] hover:border-[#C2410C] text-[#1C1917] text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
+            <svg class="w-3.5 h-3.5 text-[#C2410C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Load US Trade Sheet
+          </button>
+          <button id="btnQuickLedger" class="bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-xs font-medium px-4 py-2 rounded-lg transition shadow-sm">
+            Open Buyer Ledger
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-5 py-6 space-y-6">
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-overview" class="view-panel active space-y-6">
+
+        <!-- Full-Bleed Showroom Hero Banner -->
+        <div class="hero-banner rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+          <div class="max-w-2xl space-y-3 relative z-10">
+            <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1 text-[11px] font-medium tracking-wide">
+              <span class="pulse-dot"></span>
+              <span>KALASETU EXPORT DESK · MORADABAD & JAIPUR TO USA</span>
             </div>
-          </form>
+            <h2 class="font-serif-display text-2xl sm:text-3xl font-semibold leading-snug">
+              Handcrafted in India, Placed in Overseas Showrooms.
+            </h2>
+            <p class="text-xs sm:text-sm text-amber-50/90 leading-relaxed max-w-xl">
+              Discover US showrooms and wellness stores city-by-city, verify live DNS mail servers, qualify genuine B2B buyers, and dispatch personalized catalog PDFs from one workspace.
+            </p>
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <button id="btnRunGuidedDemo" class="inline-flex items-center gap-2 bg-[#F59E0B] hover:bg-[#D97706] text-[#1C1917] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow transition">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Run Live Guided Demo
+              </button>
+              <button data-goto="prospecting" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/30 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+                Find Buyers by City
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Guided Demo Step Pill Bar -->
+          <div id="demoStepBar" class="hidden mt-5 pt-4 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div id="step-1" class="bg-white/10 rounded-lg px-3 py-2 text-amber-100/80">1. Import Trade Sheet</div>
+            <div id="step-2" class="bg-white/10 rounded-lg px-3 py-2 text-amber-100/80">2. Verify MX Servers</div>
+            <div id="step-3" class="bg-white/10 rounded-lg px-3 py-2 text-amber-100/80">3. Qualify B2B Leads</div>
+            <div id="step-4" class="bg-white/10 rounded-lg px-3 py-2 text-amber-100/80">4. Queue for Outreach</div>
+          </div>
         </div>
 
-        <div class="border-t pt-4">
-          <h2 class="text-base font-semibold text-slate-900">Or Upload Manual Lead List (CSV)</h2>
-          <p class="text-xs text-slate-500 mb-2">Import leads gathered manually from LinkedIn, Google Maps, or ImportYeti.</p>
-          <form id="csvForm" class="flex flex-wrap items-center gap-3">
-            <input id="csvFile" type="file" accept=".csv" required class="text-sm border rounded-lg p-1.5 bg-slate-50" />
-            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
-              Import CSV
+        <!-- Colorful KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#1E3A5F]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">Buyers Logged</p>
+            <p id="kpiTotal" class="font-serif-display text-3xl font-semibold text-[#1C1917] mt-1">0</p>
+            <p class="text-[11px] text-[#6B655E] mt-1">Unique accounts</p>
+          </div>
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#0F766E]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">Verified Mail</p>
+            <p id="kpiValid" class="font-serif-display text-3xl font-semibold text-[#0F766E] mt-1">0</p>
+            <p id="kpiValidPct" class="text-[11px] text-[#6B655E] mt-1">DNS MX confirmed</p>
+          </div>
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#C2410C]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#C2410C]">Qualified B2B</p>
+            <p id="kpiB2b" class="font-serif-display text-3xl font-semibold text-[#C2410C] mt-1">0</p>
+            <p id="kpiB2bPct" class="text-[11px] text-[#6B655E] mt-1">Showrooms & trade</p>
+          </div>
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#D97706]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">Dupes Stopped</p>
+            <p id="kpiDupes" class="font-serif-display text-3xl font-semibold text-[#B45309] mt-1">0</p>
+            <p class="text-[11px] text-[#6B655E] mt-1">Repeat protection</p>
+          </div>
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#15803D] col-span-2 lg:col-span-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">Pitches Sent</p>
+            <p id="kpiSent" class="font-serif-display text-3xl font-semibold text-[#15803D] mt-1">0</p>
+            <p class="text-[11px] text-[#6B655E] mt-1">Catalog outreach</p>
+          </div>
+        </div>
+
+        <!-- Dual Interactive Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 glass-card rounded-xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Sourcing & Qualification Funnel</h3>
+                <p class="text-xs text-[#6B655E]">Real-time volume across discovery, MX checks, and outreach</p>
+              </div>
+              <span class="font-mono-code text-[10px] text-[#0F766E] bg-[#CCFBF1] px-2.5 py-1 rounded-full font-medium">LIVE METRICS</span>
+            </div>
+            <div class="h-60">
+              <canvas id="pipelineChart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Buyer Mix Breakdown</h3>
+              <p class="text-xs text-[#6B655E] mb-3">Trade B2B vs. personal inquiries</p>
+            </div>
+            <div class="h-52">
+              <canvas id="mixChart"></canvas>
+            </div>
+            <div class="pt-3 mt-3 border-t border-[#E8E1D5] flex gap-2">
+              <button data-goto="ledger" class="flex-1 bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium py-2 rounded-lg transition">Inspect Ledger</button>
+              <button data-goto="outreach" class="flex-1 bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FED7AA] text-xs font-medium py-2 rounded-lg transition">Outreach Desk</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FIND BUYERS (PROSPECTING) -->
+      <section id="view-prospecting" class="view-panel space-y-6">
+        <!-- Colorful Interactive Niche Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#C2410C]" data-p="Singing Bowls" data-c="United States" data-s="Texas" data-city="Houston">
+            <p class="text-[10px] font-mono-code uppercase text-[#C2410C] font-semibold">Wellness & Sound</p>
+            <p class="font-serif-display text-base font-semibold text-[#1C1917] mt-0.5">Singing Bowls</p>
+            <p class="text-xs text-[#6B655E] mt-1">Houston, Texas · USA</p>
+          </button>
+          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#0F766E]" data-p="Home Decor Showroom" data-c="United States" data-s="Texas" data-city="Austin">
+            <p class="text-[10px] font-mono-code uppercase text-[#0F766E] font-semibold">Retail Showrooms</p>
+            <p class="font-serif-display text-base font-semibold text-[#1C1917] mt-0.5">Home Decor</p>
+            <p class="text-xs text-[#6B655E] mt-1">Austin, Texas · USA</p>
+          </button>
+          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#D97706]" data-p="Brass Lamps" data-c="United States" data-s="California" data-city="Los Angeles">
+            <p class="text-[10px] font-mono-code uppercase text-[#B45309] font-semibold">Moradabad Lighting</p>
+            <p class="font-serif-display text-base font-semibold text-[#1C1917] mt-0.5">Brass Lamps</p>
+            <p class="text-xs text-[#6B655E] mt-1">Los Angeles, CA · USA</p>
+          </button>
+          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#15803D]" data-p="Yoga & Meditation Studio" data-c="United States" data-s="New York" data-city="Brooklyn">
+            <p class="text-[10px] font-mono-code uppercase text-[#15803D] font-semibold">Boutique Studios</p>
+            <p class="font-serif-display text-base font-semibold text-[#1C1917] mt-0.5">Yoga & Wellness</p>
+            <p class="text-xs text-[#6B655E] mt-1">Brooklyn, NY · USA</p>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <div class="lg:col-span-3 glass-card rounded-xl p-5 space-y-4">
+            <div>
+              <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Regional Showroom Search</h3>
+              <p class="text-xs text-[#6B655E]">Drilling down from Country → State → City surfaces targeted US showrooms and pulls contact emails from their websites.</p>
+            </div>
+
+            <form id="discoverForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Product / Store Type</label>
+                <input id="inputProduct" type="text" value="Singing Bowls" required class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Target Country</label>
+                <input id="inputCountry" type="text" value="United States" required class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-[#57534E] mb-1">State / Region</label>
+                <input id="inputState" type="text" value="Texas" class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-[#57534E] mb-1">City</label>
+                <input id="inputCity" type="text" value="Houston" class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+              </div>
+              <div class="sm:col-span-2 pt-1 flex flex-wrap items-center justify-between gap-3">
+                <button type="submit" id="btnDiscover" class="inline-flex items-center gap-2 bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-sm font-medium px-5 py-2.5 rounded-lg transition shadow-sm">
+                  Search & Pull Contacts
+                </button>
+                <span class="text-[11px] text-[#6B655E]">Live Google Maps API + Contact Page Scanner</span>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 glass-card rounded-xl p-5 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Import Trade Sheet (CSV)</h3>
+              <p class="text-xs text-[#6B655E]">Upload lists collected from LinkedIn, ImportYeti, or trade directories. Duplicates are blocked automatically.</p>
+            </div>
+            <form id="csvForm" class="space-y-3">
+              <label id="csvDropzone" class="dropzone flex flex-col items-center justify-center border-2 border-dashed border-[#D6CEC0] rounded-xl p-6 text-center cursor-pointer hover:border-[#0F766E] transition bg-[#FAF7F1]/80">
+                <svg class="w-7 h-7 text-[#0F766E] mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+                <span id="csvLabel" class="text-xs font-medium text-[#1C1917]">Drop a .csv file here, or click to browse</span>
+                <span class="text-[11px] text-[#6B655E] mt-1">company_name, email, phone, website, location</span>
+                <input id="csvFile" type="file" accept=".csv" class="hidden" />
+              </label>
+              <button type="submit" id="btnImportCsv" class="w-full bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium py-2.5 rounded-lg transition shadow-sm">
+                Import Selected CSV
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl p-5">
+          <div class="mb-3">
+            <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Log a Single Buyer Manually</h3>
+            <p class="text-xs text-[#6B655E]">Add a showroom buyer you found on LinkedIn or spoke with over a cold call.</p>
+          </div>
+          <form id="manualForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="mCompany" type="text" placeholder="Company / Showroom Name *" required class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
+            <input id="mContact" type="text" placeholder="Buyer / Contact Name" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
+            <input id="mEmail" type="email" placeholder="Email Address" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
+            <input id="mPhone" type="text" placeholder="Phone Number" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
+            <input id="mWebsite" type="text" placeholder="Website URL" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
+            <input id="mLocation" type="text" placeholder="City, State, Country" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
+            <input id="mProduct" type="text" placeholder="Product Category (e.g. Singing Bowls)" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
+            <button type="submit" class="bg-[#15803D] hover:bg-[#166534] text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
+              Add to Ledger
             </button>
           </form>
         </div>
-      </div>
+      </section>
 
-      <!-- Pipeline Chart -->
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
-        <div>
-          <h2 class="text-base font-semibold text-slate-900">Pipeline Overview</h2>
-          <p class="text-xs text-slate-500 mb-3">Live breakdown of lead quality & outreach</p>
+      <!-- VIEW 3: BUYER LEDGER -->
+      <section id="view-ledger" class="view-panel space-y-4">
+        <div class="glass-card rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Overseas Buyer Ledger</h3>
+              <p class="text-xs text-[#6B655E]">Click any row to open the Buyer Inspector Drawer. Check rows to queue for outreach.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnValidate" class="inline-flex items-center gap-1.5 bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
+                Verify Emails (MX)
+              </button>
+              <button id="btnClassify" class="inline-flex items-center gap-1.5 bg-[#1E3A5F] hover:bg-[#172554] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
+                Qualify B2B Leads
+              </button>
+              <button id="btnSelectB2b" class="bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#F59E0B]/40 text-[#92400E] text-xs font-medium px-3.5 py-2 rounded-lg transition">
+                Select Ready B2B
+              </button>
+              <button id="btnGoOutreachFromLedger" class="bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
+                Pitch Selected (<span id="ledgerSelectedCount">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="filterSearch" type="text" placeholder="Filter by company, city, email..." class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#C2410C]" />
+            <select id="filterEmailStatus" class="border border-[#D6CEC0] rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-[#C2410C]">
+              <option value="ALL">Email: All</option>
+              <option value="Valid">Verified (Valid)</option>
+              <option value="Invalid">Bounced / Invalid</option>
+              <option value="Pending">Unchecked</option>
+              <option value="Missing">No Email</option>
+            </select>
+            <select id="filterAi" class="border border-[#D6CEC0] rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-[#C2410C]">
+              <option value="ALL">Buyer Fit: All</option>
+              <option value="B2B_BUYER">Trade / B2B Buyer</option>
+              <option value="INDIVIDUAL">Individual / Personal</option>
+              <option value="IRRELEVANT">Not a Fit</option>
+              <option value="Unclassified">Unqualified</option>
+            </select>
+            <select id="filterOutreach" class="border border-[#D6CEC0] rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-[#C2410C]">
+              <option value="ALL">Outreach: All</option>
+              <option value="Pending">Not Contacted</option>
+              <option value="Sent">Pitched (Sent)</option>
+              <option value="Failed">Failed</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto border border-[#E5DDD0] rounded-xl bg-white">
+            <table class="min-w-full text-xs text-left">
+              <thead class="bg-[#FAF6EE] text-[#6B655E] uppercase tracking-wider text-[10px] border-b border-[#E5DDD0]">
+                <tr>
+                  <th class="px-3 py-3 w-8"><input id="selectAllCheckbox" type="checkbox" class="accent-[#C2410C]" /></th>
+                  <th class="px-3 py-3">Company & Source</th>
+                  <th class="px-3 py-3">Contact Details</th>
+                  <th class="px-3 py-3">Market & Category</th>
+                  <th class="px-3 py-3">Mail Check</th>
+                  <th class="px-3 py-3">Buyer Fit</th>
+                  <th class="px-3 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTableBody" class="divide-y divide-[#F0EAE0] bg-white">
+                <tr>
+                  <td colspan="7" class="px-4 py-10 text-center text-[#78716C]">Your buyer ledger is empty. Click "Run Live Guided Demo" on Overview or "Load US Trade Sheet".</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-        <div class="h-52">
-          <canvas id="pipelineChart"></canvas>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Leads Table & Processing Actions -->
-    <section class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-base font-semibold text-slate-900">2. Buyer Database, Validation & Gemini AI Classification</h2>
-          <p class="text-xs text-slate-500">Validate MX records, classify B2B buyers with Gemini AI, then select leads for outreach.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="btnValidate" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
-            Validate Emails (MX)
-          </button>
-          <button id="btnClassify" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
-            Classify with Gemini AI
-          </button>
-          <button id="btnSelectB2b" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-medium px-3 py-2 rounded-lg transition">
-            Select Valid B2B
-          </button>
-        </div>
-      </div>
+      <!-- VIEW 4: OUTREACH DESK -->
+      <section id="view-outreach" class="view-panel space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 glass-card rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Catalog Outreach Composer</h3>
+                <p class="text-xs text-[#6B655E]">Variables <code class="font-mono-code bg-[#FEF3C7] text-[#92400E] px-1 rounded">{{company_name}}</code> and <code class="font-mono-code bg-[#CCFBF1] text-[#0F766E] px-1 rounded">{{product}}</code> fill per buyer.</p>
+              </div>
+              <span class="font-mono-code text-xs bg-[#FFEDD5] text-[#C2410C] px-2.5 py-1 rounded-full font-semibold">
+                <span id="selectedCount">0</span> queued
+              </span>
+            </div>
 
-      <!-- Filters -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-        <input id="filterSearch" type="text" placeholder="Search company, email, city..." class="border rounded-lg px-3 py-2 text-sm" />
-        <select id="filterEmailStatus" class="border rounded-lg px-3 py-2 text-sm">
-          <option value="ALL">All Email Statuses</option>
-          <option value="Valid">Valid</option>
-          <option value="Invalid">Invalid</option>
-          <option value="Pending">Pending</option>
-          <option value="Missing">Missing</option>
-        </select>
-        <select id="filterAi" class="border rounded-lg px-3 py-2 text-sm">
-          <option value="ALL">All AI Classifications</option>
-          <option value="B2B_BUYER">B2B Buyer</option>
-          <option value="INDIVIDUAL">Individual</option>
-          <option value="IRRELEVANT">Irrelevant</option>
-          <option value="Unclassified">Unclassified</option>
-        </select>
-        <select id="filterOutreach" class="border rounded-lg px-3 py-2 text-sm">
-          <option value="ALL">All Outreach Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Sent">Sent</option>
-          <option value="Failed">Failed</option>
-        </select>
-      </div>
+            <form id="outreachForm" class="space-y-3.5">
+              <div>
+                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Subject Line</label>
+                <input id="emailSubject" type="text" required
+                  value="Handcrafted Indian {{product}} — wholesale catalog for {{company_name}}"
+                  class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+              </div>
 
-      <!-- Table -->
-      <div class="overflow-x-auto border rounded-lg">
-        <table class="min-w-full text-sm text-left">
-          <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
-            <tr>
-              <th class="px-3 py-3"><input id="selectAllCheckbox" type="checkbox" /></th>
-              <th class="px-3 py-3">Company & Source</th>
-              <th class="px-3 py-3">Contact & Email</th>
-              <th class="px-3 py-3">Location & Product</th>
-              <th class="px-3 py-3">Email Status</th>
-              <th class="px-3 py-3">Gemini AI Classification</th>
-              <th class="px-3 py-3">Outreach</th>
-              <th class="px-3 py-3">Action</th>
-            </tr>
-          </thead>
-          <tbody id="leadsTableBody" class="divide-y divide-slate-200 bg-white">
-            <tr>
-              <td colspan="8" class="px-4 py-8 text-center text-slate-400">No leads yet. Click "Load Sample Data" or run a discovery search above.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+              <div>
+                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Message</label>
+                <textarea id="emailBody" rows="7" required class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2.5 text-sm leading-relaxed focus:outline-none focus:border-[#C2410C]">Hi {{company_name}} buying team,
 
-    <!-- Outreach + Email History -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Gmail Sender -->
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
-        <div>
-          <h2 class="text-base font-semibold text-slate-900">3. Gmail Outreach Module (with PDF Presentation)</h2>
-          <p class="text-xs text-slate-500">Use placeholders <code class="bg-slate-100 px-1 rounded">{{company_name}}</code> and <code class="bg-slate-100 px-1 rounded">{{product}}</code>. Invalid & already-sent leads are automatically skipped.</p>
+I'm reaching out from India—we work directly with artisan workshops making {{product}} and brass home accents for overseas showrooms.
+
+I've attached a short catalog PDF with our current pieces, typical wholesale pricing, and low trial MOQs. If you're reviewing new suppliers for the upcoming season, I'd be glad to send over a few sample photos or hop on a quick 10-minute call.
+
+Warm regards,
+Priyabrata Mondal
+KalaSetu Export Desk, India</textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Product Presentation PDF (Optional)</label>
+                <input id="emailAttachment" type="file" accept=".pdf,.ppt,.pptx" class="text-xs border border-[#D6CEC0] rounded-lg p-2 w-full bg-white" />
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EFECE5]">
+                <label class="flex items-center gap-2 text-xs text-[#44403C] cursor-pointer">
+                  <input id="dryRunToggle" type="checkbox" checked class="accent-[#C2410C] w-4 h-4" />
+                  <span><strong>Dry-Run Preview</strong> — log outreach without emailing real contacts</span>
+                </label>
+                <button type="submit" id="btnSendOutreach" class="bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-sm font-medium px-5 py-2.5 rounded-lg transition shadow-sm">
+                  Dispatch Outreach
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-5 glass-card rounded-xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Live Buyer Preview</h3>
+                <span class="text-[10px] font-mono-code uppercase bg-[#CCFBF1] text-[#0F766E] px-2 py-0.5 rounded-full font-medium">Real-Time</span>
+              </div>
+              <div class="bg-white border border-[#E5DDD0] rounded-xl p-4 space-y-2.5 text-xs shadow-inner">
+                <div class="flex gap-2 border-b border-[#EFECE5] pb-2">
+                  <span class="text-[#78716C] w-14 shrink-0">To:</span>
+                  <span id="previewTo" class="font-mono-code text-[#0F766E] break-all">Select a buyer in Buyer Ledger</span>
+                </div>
+                <div class="flex gap-2 border-b border-[#EFECE5] pb-2">
+                  <span class="text-[#78716C] w-14 shrink-0">Subject:</span>
+                  <span id="previewSubject" class="font-semibold text-[#1C1917]"></span>
+                </div>
+                <pre id="previewBody" class="whitespace-pre-wrap font-sans text-[#44403C] leading-relaxed pt-1"></pre>
+                <div id="previewAttachWrap" class="hidden pt-2 border-t border-[#EFECE5]">
+                  <span class="inline-flex items-center gap-1.5 font-mono-code text-[11px] bg-[#FEF3C7] text-[#92400E] px-2.5 py-1 rounded-md">
+                    PDF: <span id="previewAttachName"></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <p class="text-[11px] text-[#6B655E]">Anti-spam guardrails automatically skip unverified emails, cap batches at 20, add send delays, and block repeat outreach.</p>
+          </div>
         </div>
 
-        <form id="outreachForm" class="space-y-3">
+        <div class="glass-card rounded-xl p-5 space-y-3">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Subject</label>
-            <input id="emailSubject" type="text" required
-              value="Wholesale Partnership Inquiry – Authentic Indian {{product}} for {{company_name}}"
-              class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Outreach Dispatch Log</h3>
+            <p class="text-xs text-[#6B655E]">Permanent history of sent emails, dry-run previews, and skipped records</p>
           </div>
+          <div class="overflow-x-auto max-h-80 border border-[#E5DDD0] rounded-xl bg-white">
+            <table class="min-w-full text-xs text-left">
+              <thead class="bg-[#FAF6EE] text-[#6B655E] uppercase text-[10px] sticky top-0 border-b border-[#E5DDD0]">
+                <tr>
+                  <th class="px-3 py-2.5">Buyer & Email</th>
+                  <th class="px-3 py-2.5">Subject</th>
+                  <th class="px-3 py-2.5">Catalog PDF</th>
+                  <th class="px-3 py-2.5">Result</th>
+                  <th class="px-3 py-2.5">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody" class="divide-y divide-[#F0EAE0] bg-white">
+                <tr>
+                  <td colspan="5" class="px-4 py-8 text-center text-[#78716C]">No outreach logged yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-over Buyer Inspector Drawer -->
+  <div id="buyerDrawer" class="drawer-backdrop fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px] flex justify-end">
+    <div class="drawer-panel w-full max-w-md bg-white h-full shadow-2xl border-l border-[#E2DACD] flex flex-col justify-between">
+      <div class="p-6 space-y-5 overflow-y-auto">
+        <div class="flex items-start justify-between gap-3 border-b border-[#EFECE5] pb-4">
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Message Body</label>
-            <textarea id="emailBody" rows="6" required class="w-full border rounded-lg px-3 py-2 text-sm">Hello {{company_name}} Team,
-
-We are an Indian export partner specializing in handcrafted {{product}} and home decor items tailored for international showrooms and retailers.
-
-I have attached our product presentation PDF with catalog details and wholesale pricing. Would you be open to a quick call or sample request this week?
-
-Best regards,
-Export Sales Team</textarea>
+            <span id="drawerSource" class="text-[10px] font-mono-code uppercase tracking-wider text-[#0F766E] font-semibold"></span>
+            <h3 id="drawerCompany" class="font-serif-display text-xl font-semibold text-[#1C1917] mt-0.5"></h3>
+            <p id="drawerLocation" class="text-xs text-[#6B655E] mt-1"></p>
           </div>
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Attach Product Presentation PDF (Optional)</label>
-            <input id="emailAttachment" type="file" accept=".pdf,.ppt,.pptx" class="text-sm border rounded-lg p-1.5 w-full bg-slate-50" />
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
-              <input id="dryRunToggle" type="checkbox" checked class="rounded" />
-              <span><strong>Dry-Run Mode</strong> (Preview only, don't send real emails)</span>
-            </label>
-          </div>
-          <button type="submit" id="btnSendOutreach" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition">
-            Send Outreach (<span id="selectedCount">0</span> Selected)
+          <button id="btnCloseDrawer" class="text-[#6B655E] hover:text-[#1C1917] p-1 rounded-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
-        </form>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center justify-between bg-[#FAF7F1] border border-[#E8E1D5] rounded-lg p-3">
+            <div>
+              <p class="text-[10px] uppercase text-[#6B655E]">Email</p>
+              <p id="drawerEmail" class="font-mono-code text-[#1C1917] mt-0.5"></p>
+            </div>
+            <button id="btnCopyEmail" class="text-[11px] font-semibold text-[#C2410C] hover:underline">Copy</button>
+          </div>
+
+          <div class="flex items-center justify-between bg-[#FAF7F1] border border-[#E8E1D5] rounded-lg p-3">
+            <div>
+              <p class="text-[10px] uppercase text-[#6B655E]">Phone</p>
+              <p id="drawerPhone" class="font-mono-code text-[#1C1917] mt-0.5"></p>
+            </div>
+            <button id="btnCopyPhone" class="text-[11px] font-semibold text-[#C2410C] hover:underline">Copy</button>
+          </div>
+
+          <div class="bg-[#FAF7F1] border border-[#E8E1D5] rounded-lg p-3">
+            <p class="text-[10px] uppercase text-[#6B655E]">Contact & Website</p>
+            <p id="drawerContact" class="text-[#1C1917] font-medium mt-0.5"></p>
+            <a id="drawerWebsite" href="#" target="_blank" class="text-[#0F766E] hover:underline break-all block mt-1"></a>
+          </div>
+
+          <div class="bg-[#FAF7F1] border border-[#E8E1D5] rounded-lg p-3 space-y-1.5">
+            <p class="text-[10px] uppercase text-[#6B655E]">Qualification Notes</p>
+            <div id="drawerBadges" class="flex flex-wrap gap-1.5"></div>
+            <p id="drawerReason" class="text-[#44403C] leading-relaxed pt-1"></p>
+          </div>
+        </div>
       </div>
 
-      <!-- Email History -->
-      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
-        <div>
-          <h2 class="text-base font-semibold text-slate-900">4. Email Outreach History</h2>
-          <p class="text-xs text-slate-500">Audit log of all sent, dry-run, skipped, and failed outreach attempts</p>
-        </div>
-        <div class="overflow-x-auto max-h-96 border rounded-lg">
-          <table class="min-w-full text-xs text-left">
-            <thead class="bg-slate-100 text-slate-600 uppercase sticky top-0">
-              <tr>
-                <th class="px-3 py-2">Company / Email</th>
-                <th class="px-3 py-2">Attachment</th>
-                <th class="px-3 py-2">Status</th>
-                <th class="px-3 py-2">Time</th>
-              </tr>
-            </thead>
-            <tbody id="historyTableBody" class="divide-y divide-slate-200 bg-white">
-              <tr>
-                <td colspan="4" class="px-3 py-6 text-center text-slate-400">No outreach history yet.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="p-4 border-t border-[#E5DDD0] bg-[#FAF7F1] flex items-center justify-between">
+        <button id="btnDrawerDelete" class="text-xs font-medium text-[#9F1239] hover:underline">Remove Buyer</button>
+        <button id="btnDrawerQueue" class="bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-xs font-medium px-4 py-2 rounded-lg transition">Queue for Outreach</button>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
+
+  <!-- Floating Toast Stack -->
+  <div id="toastStack" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
 
   <script src="/app.js"></script>
 </body>
