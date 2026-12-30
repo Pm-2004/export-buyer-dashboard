@@ -3,6 +3,9 @@ let selectedIds = new Set();
 let pipelineChart = null;
 let mixChart = null;
 let activeDrawerLead = null;
+let currentPage = 1;
+let totalPages = 1;
+let pageSize = 50;
 const kpiState = { total: 0, valid: 0, b2b: 0, dupes: 0, sent: 0 };
 
 const VIEW_META = {
@@ -35,12 +38,12 @@ function escapeHtml(str) {
 function toast(message, type = 'info') {
   const stack = document.getElementById('toastStack');
   const styles = {
-    info: 'bg-[#1C1917] text-[#F6F4EF] border-[#292524]',
-    success: 'bg-[#0F766E] text-white border-[#115E59]',
-    error: 'bg-[#9F1239] text-white border-[#881337]'
+    info: 'bg-[#26211C] text-[#F5F1E8] border-white/15',
+    success: 'bg-teal-700 text-white border-teal-500/40',
+    error: 'bg-rose-800 text-white border-rose-500/40'
   };
   const el = document.createElement('div');
-  el.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs font-medium shadow-xl border transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+  el.className = `pointer-events-auto rounded-xl px-4 py-3 text-xs font-medium shadow-2xl border transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
   el.textContent = message;
   stack.appendChild(el);
   requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
@@ -68,7 +71,7 @@ function animateNumber(elId, fromVal, toVal) {
   const el = document.getElementById(elId);
   if (!el) return;
   if (fromVal === toVal) {
-    el.textContent = toVal;
+    el.textContent = Number(toVal).toLocaleString();
     return;
   }
   const duration = 420;
@@ -76,7 +79,7 @@ function animateNumber(elId, fromVal, toVal) {
   function frame(now) {
     const progress = Math.min((now - start) / duration, 1);
     const eased = 1 - Math.pow(1 - progress, 3);
-    el.textContent = Math.round(fromVal + (toVal - fromVal) * eased);
+    el.textContent = Math.round(fromVal + (toVal - fromVal) * eased).toLocaleString();
     if (progress < 1) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -84,11 +87,11 @@ function animateNumber(elId, fromVal, toVal) {
 
 function badge(text, tone) {
   const map = {
-    teal: 'bg-[#CCFBF1] text-[#0F766E]',
-    crimson: 'bg-[#FFE4E6] text-[#9F1239]',
-    terracotta: 'bg-[#FFEDD5] text-[#C2410C]',
-    ochre: 'bg-[#FEF3C7] text-[#B45309]',
-    stone: 'bg-[#F3EFE8] text-[#57534E]'
+    teal: 'bg-teal-500/20 text-teal-300 border border-teal-400/25',
+    crimson: 'bg-rose-500/20 text-rose-300 border border-rose-400/25',
+    terracotta: 'bg-orange-500/20 text-orange-300 border border-orange-400/25',
+    ochre: 'bg-amber-500/20 text-amber-300 border border-amber-400/25',
+    stone: 'bg-white/10 text-[#C7BFB3] border border-white/10'
   };
   return `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium ${map[tone] || map.stone}">${escapeHtml(text)}</span>`;
 }
@@ -165,10 +168,10 @@ async function fetchStats() {
   document.getElementById('kpiValidPct').textContent = s.totalLeads ? `${validPct}% MX verified` : 'DNS MX confirmed';
   document.getElementById('kpiB2bPct').textContent = s.totalLeads ? `${b2bPct}% trade accounts` : 'Showrooms & trade';
 
-  document.getElementById('navLeadCount').textContent = s.totalLeads;
-  document.getElementById('navSentCount').textContent = s.emailsSent;
+  document.getElementById('navLeadCount').textContent = Number(s.totalLeads).toLocaleString();
+  document.getElementById('navSentCount').textContent = Number(s.emailsSent).toLocaleString();
 
-  // Bar Chart
+  // Dark Bar Chart
   const barCtx = document.getElementById('pipelineChart').getContext('2d');
   const barValues = [s.totalLeads, s.validEmails, s.b2bBuyers, s.duplicatesBlocked, s.emailsSent];
   if (pipelineChart) {
@@ -181,7 +184,7 @@ async function fetchStats() {
         labels: ['Logged', 'Verified Mail', 'Qualified B2B', 'Dupes Stopped', 'Pitches Sent'],
         datasets: [{
           data: barValues,
-          backgroundColor: ['#1E3A5F', '#0F766E', '#C2410C', '#D97706', '#15803D'],
+          backgroundColor: ['#38BDF8', '#2DD4BF', '#FB923C', '#FBBF24', '#4ADE80'],
           borderRadius: 8,
           barThickness: 36
         }]
@@ -191,14 +194,14 @@ async function fetchStats() {
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { grid: { display: false }, ticks: { color: '#57534E', font: { family: 'Plus Jakarta Sans', size: 11 } } },
-          y: { beginAtZero: true, grid: { color: '#EFECE5' }, ticks: { precision: 0, color: '#6B655E' } }
+          x: { grid: { display: false }, ticks: { color: '#A39B8F', font: { family: 'Plus Jakarta Sans', size: 11 } } },
+          y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { precision: 0, color: '#8C8479' } }
         }
       }
     });
   }
 
-  // Doughnut Mix Chart
+  // Dark Doughnut Mix Chart
   const otherCount = Math.max(0, s.totalLeads - s.b2bBuyers - s.individualBuyers);
   const mixValues = [s.b2bBuyers, s.individualBuyers, otherCount];
   const mixCtx = document.getElementById('mixChart').getContext('2d');
@@ -212,9 +215,9 @@ async function fetchStats() {
         labels: ['Trade B2B', 'Individual', 'Pending / Other'],
         datasets: [{
           data: mixValues,
-          backgroundColor: ['#C2410C', '#D97706', '#CBD5E1'],
+          backgroundColor: ['#FB923C', '#FBBF24', '#3F3A34'],
           borderWidth: 2,
-          borderColor: '#FFFFFF'
+          borderColor: '#171411'
         }]
       },
       options: {
@@ -224,7 +227,7 @@ async function fetchStats() {
         plugins: {
           legend: {
             position: 'bottom',
-            labels: { boxWidth: 10, padding: 12, color: '#57534E', font: { family: 'Plus Jakarta Sans', size: 11 } }
+            labels: { boxWidth: 10, padding: 12, color: '#C7BFB3', font: { family: 'Plus Jakarta Sans', size: 11 } }
           }
         }
       }
@@ -237,10 +240,24 @@ async function fetchLeads() {
     search: document.getElementById('filterSearch').value,
     email_status: document.getElementById('filterEmailStatus').value,
     ai_classification: document.getElementById('filterAi').value,
-    outreach_status: document.getElementById('filterOutreach').value
+    outreach_status: document.getElementById('filterOutreach').value,
+    page: currentPage,
+    limit: pageSize
   });
   const res = await fetch(`/api/leads?${params.toString()}`);
-  allLeads = await res.json();
+  const data = await res.json();
+  allLeads = data.leads || [];
+  totalPages = data.totalPages || 1;
+  currentPage = Math.min(currentPage, totalPages);
+
+  const start = data.totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const end = Math.min(currentPage * pageSize, data.totalCount);
+  document.getElementById('paginationInfo').textContent =
+    `Showing ${start.toLocaleString()}–${end.toLocaleString()} of ${(data.totalCount || 0).toLocaleString()} buyers`;
+  document.getElementById('pageNumberLabel').textContent = `Page ${currentPage.toLocaleString()} / ${totalPages.toLocaleString()}`;
+  document.getElementById('btnPrevPage').disabled = currentPage <= 1;
+  document.getElementById('btnNextPage').disabled = currentPage >= totalPages;
+
   renderLeads();
   updateEmailPreview();
 }
@@ -248,7 +265,7 @@ async function fetchLeads() {
 function renderLeads() {
   const tbody = document.getElementById('leadsTableBody');
   if (allLeads.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-[#78716C]">No buyers match this view yet.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-[#8C8479]">No buyers match this view yet.</td></tr>`;
     return;
   }
 
@@ -259,29 +276,29 @@ function renderLeads() {
     const outTone = lead.outreach_status === 'Sent' ? 'teal' : lead.outreach_status === 'Failed' ? 'crimson' : 'stone';
 
     return `
-      <tr class="row-enter hover:bg-[#FFFBF5] cursor-pointer transition" style="animation-delay:${Math.min(idx * 20, 200)}ms" data-row-id="${lead.id}">
+      <tr class="row-enter hover:bg-white/5 cursor-pointer transition" style="animation-delay:${Math.min(idx * 15, 180)}ms" data-row-id="${lead.id}">
         <td class="px-3 py-3" onclick="event.stopPropagation()">
-          <input type="checkbox" class="lead-checkbox accent-[#C2410C]" data-id="${lead.id}" ${selectedIds.has(lead.id) ? 'checked' : ''} />
+          <input type="checkbox" class="lead-checkbox accent-[#F59E0B]" data-id="${lead.id}" ${selectedIds.has(lead.id) ? 'checked' : ''} />
         </td>
         <td class="px-3 py-3">
-          <div class="font-semibold text-[#1C1917]">${escapeHtml(lead.company_name)}</div>
-          <div class="text-[11px] text-[#78716C] mt-0.5">${escapeHtml(lead.source)}${lead.contact_name ? ` · ${escapeHtml(lead.contact_name)}` : ''}</div>
+          <div class="font-semibold text-[#F5F1E8]">${escapeHtml(lead.company_name)}</div>
+          <div class="text-[11px] text-[#8C8479] mt-0.5">${escapeHtml(lead.source)}${lead.contact_name ? ` · ${escapeHtml(lead.contact_name)}` : ''}</div>
         </td>
         <td class="px-3 py-3">
-          <div class="font-mono-code text-[11px] text-[#1C1917]">${escapeHtml(lead.email || '—')}</div>
-          <div class="font-mono-code text-[11px] text-[#78716C] mt-0.5">${escapeHtml(lead.phone || '')}</div>
+          <div class="font-mono-code text-[11px] text-[#E7E2D8]">${escapeHtml(lead.email || '—')}</div>
+          <div class="font-mono-code text-[11px] text-[#8C8479] mt-0.5">${escapeHtml(lead.phone || '')}</div>
         </td>
         <td class="px-3 py-3">
-          <div class="text-[#1C1917]">${escapeHtml(lead.location || '—')}</div>
-          <div class="text-[11px] text-[#78716C] mt-0.5">${escapeHtml(lead.product_category || '')}</div>
+          <div class="text-[#E7E2D8]">${escapeHtml(lead.location || '—')}</div>
+          <div class="text-[11px] text-[#8C8479] mt-0.5">${escapeHtml(lead.product_category || '')}</div>
         </td>
         <td class="px-3 py-3">${badge(lead.email_status, emailTone)}</td>
         <td class="px-3 py-3">
           <div class="flex items-center gap-1.5 flex-wrap">
             ${badge(aiLabel, aiTone)}
-            ${lead.buyer_type ? `<span class="text-[11px] text-[#6B655E]">${escapeHtml(lead.buyer_type)}</span>` : ''}
+            ${lead.buyer_type ? `<span class="text-[11px] text-[#A39B8F]">${escapeHtml(lead.buyer_type)}</span>` : ''}
           </div>
-          ${lead.ai_reason ? `<div class="text-[11px] text-[#78716C] mt-1 max-w-[220px] truncate" title="${escapeHtml(lead.ai_reason)}">${escapeHtml(lead.ai_reason)}</div>` : ''}
+          ${lead.ai_reason ? `<div class="text-[11px] text-[#8C8479] mt-1 max-w-[220px] truncate" title="${escapeHtml(lead.ai_reason)}">${escapeHtml(lead.ai_reason)}</div>` : ''}
         </td>
         <td class="px-3 py-3">${badge(lead.outreach_status, outTone)}</td>
       </tr>
@@ -346,7 +363,7 @@ async function fetchHistory() {
   const tbody = document.getElementById('historyTableBody');
 
   if (rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-[#78716C]">No outreach logged yet.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-[#8C8479]">No outreach logged yet.</td></tr>`;
     return;
   }
 
@@ -355,14 +372,14 @@ async function fetchHistory() {
     return `
       <tr>
         <td class="px-3 py-2.5">
-          <div class="font-medium text-[#1C1917]">${escapeHtml(row.company_name)}</div>
-          <div class="font-mono-code text-[11px] text-[#78716C]">${escapeHtml(row.recipient_email)}</div>
-          ${row.error_message ? `<div class="text-[11px] text-[#9F1239] mt-0.5">${escapeHtml(row.error_message)}</div>` : ''}
+          <div class="font-medium text-[#F5F1E8]">${escapeHtml(row.company_name)}</div>
+          <div class="font-mono-code text-[11px] text-[#8C8479]">${escapeHtml(row.recipient_email)}</div>
+          ${row.error_message ? `<div class="text-[11px] text-rose-400 mt-0.5">${escapeHtml(row.error_message)}</div>` : ''}
         </td>
-        <td class="px-3 py-2.5 text-[#44403C] max-w-xs truncate">${escapeHtml(row.subject)}</td>
-        <td class="px-3 py-2.5 font-mono-code text-[11px] text-[#6B655E]">${escapeHtml(row.attachment_name || '—')}</td>
+        <td class="px-3 py-2.5 text-[#D6CFC5] max-w-xs truncate">${escapeHtml(row.subject)}</td>
+        <td class="px-3 py-2.5 font-mono-code text-[11px] text-[#A39B8F]">${escapeHtml(row.attachment_name || '—')}</td>
         <td class="px-3 py-2.5">${badge(row.status, tone)}</td>
-        <td class="px-3 py-2.5 font-mono-code text-[11px] text-[#78716C]">${escapeHtml(row.sent_at)}</td>
+        <td class="px-3 py-2.5 font-mono-code text-[11px] text-[#8C8479]">${escapeHtml(row.sent_at)}</td>
       </tr>
     `;
   }).join('');
@@ -372,16 +389,16 @@ async function refreshAll() {
   await Promise.all([fetchStats(), fetchLeads(), fetchHistory()]);
 }
 
-// Guided 1-Click Live Demo for Evaluators
+// Guided 1-Click Live Demo
 function markDemoStep(stepNum, state) {
   const el = document.getElementById(`step-${stepNum}`);
   if (!el) return;
   if (state === 'active') {
-    el.className = 'bg-[#F59E0B] text-[#1C1917] font-semibold rounded-lg px-3 py-2 transition';
+    el.className = 'bg-[#F59E0B] text-[#14110E] font-semibold rounded-lg px-3 py-2 transition';
   } else if (state === 'done') {
-    el.className = 'bg-[#10B981]/90 text-white font-medium rounded-lg px-3 py-2 transition';
+    el.className = 'bg-teal-500/90 text-[#0B1412] font-semibold rounded-lg px-3 py-2 transition';
   } else {
-    el.className = 'bg-white/10 rounded-lg px-3 py-2 text-amber-100/80 transition';
+    el.className = 'bg-black/35 rounded-lg px-3 py-2 text-amber-100/80 transition';
   }
 }
 
@@ -420,7 +437,7 @@ document.getElementById('btnRunGuidedDemo').addEventListener('click', async (e) 
     renderLeads();
     markDemoStep(4, 'done');
 
-    toast(cRes.ok ? `Demo ready! ${selectedIds.size} verified B2B buyers queued for outreach.` : (cData.error || 'Demo finished with warnings.'), cRes.ok ? 'success' : 'error');
+    toast(cRes.ok ? `Demo ready! ${selectedIds.size} verified B2B buyers queued on page 1.` : (cData.error || 'Demo finished with warnings.'), cRes.ok ? 'success' : 'error');
   } finally {
     setButtonLoading(btn, false);
   }
@@ -477,11 +494,12 @@ csvDropzone.addEventListener('drop', (e) => {
 // Actions
 document.getElementById('btnSeedDemo').addEventListener('click', async (e) => {
   const btn = e.currentTarget;
-  setButtonLoading(btn, true, 'Loading...');
+  setButtonLoading(btn, true, 'Loading 50k...');
   try {
     const res = await fetch('/api/seed-demo', { method: 'POST' });
     const data = await res.json();
     toast(data.message || data.error, res.ok ? 'success' : 'error');
+    currentPage = 1;
     await refreshAll();
   } finally {
     setButtonLoading(btn, false);
@@ -493,6 +511,7 @@ document.getElementById('btnResetSide').addEventListener('click', async () => {
   const res = await fetch('/api/reset-demo', { method: 'POST' });
   const data = await res.json();
   selectedIds.clear();
+  currentPage = 1;
   updateSelectedCounts();
   document.getElementById('demoStepBar').classList.add('hidden');
   toast(data.message, 'info');
@@ -517,6 +536,7 @@ document.getElementById('discoverForm').addEventListener('submit', async (e) => 
     });
     const data = await res.json();
     toast(data.message || data.error, res.ok ? 'success' : 'error');
+    currentPage = 1;
     await refreshAll();
     if (res.ok) switchView('ledger');
   } finally {
@@ -537,6 +557,7 @@ document.getElementById('csvForm').addEventListener('submit', async (e) => {
     toast(data.message || data.error, res.ok ? 'success' : 'error');
     csvInput.value = '';
     document.getElementById('csvLabel').textContent = 'Drop a .csv file here, or click to browse';
+    currentPage = 1;
     await refreshAll();
     if (res.ok) switchView('ledger');
   } finally {
@@ -563,6 +584,7 @@ document.getElementById('manualForm').addEventListener('submit', async (e) => {
   toast(data.message || data.error, res.ok ? 'success' : 'error');
   if (res.ok) {
     e.target.reset();
+    currentPage = 1;
     refreshAll();
   }
 });
@@ -602,7 +624,7 @@ document.getElementById('btnSelectB2b').addEventListener('click', () => {
   });
   updateSelectedCounts();
   renderLeads();
-  toast(`Queued ${selectedIds.size} verified B2B buyer(s) for outreach.`, 'info');
+  toast(`Queued ${selectedIds.size} verified B2B buyer(s) from this page.`, 'info');
 });
 
 document.getElementById('selectAllCheckbox').addEventListener('change', (e) => {
@@ -612,9 +634,22 @@ document.getElementById('selectAllCheckbox').addEventListener('change', (e) => {
   renderLeads();
 });
 
+// Filters & Pagination
 ['filterSearch', 'filterEmailStatus', 'filterAi', 'filterOutreach'].forEach((id) => {
-  document.getElementById(id).addEventListener('input', fetchLeads);
-  document.getElementById(id).addEventListener('change', fetchLeads);
+  document.getElementById(id).addEventListener('input', () => { currentPage = 1; fetchLeads(); });
+  document.getElementById(id).addEventListener('change', () => { currentPage = 1; fetchLeads(); });
+});
+
+document.getElementById('pageSizeSelect').addEventListener('change', (e) => {
+  pageSize = Number(e.target.value) || 50;
+  currentPage = 1;
+  fetchLeads();
+});
+document.getElementById('btnPrevPage').addEventListener('click', () => {
+  if (currentPage > 1) { currentPage--; fetchLeads(); }
+});
+document.getElementById('btnNextPage').addEventListener('click', () => {
+  if (currentPage < totalPages) { currentPage++; fetchLeads(); }
 });
 
 ['emailSubject', 'emailBody', 'emailAttachment'].forEach((id) => {
