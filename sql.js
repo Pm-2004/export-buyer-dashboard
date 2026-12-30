@@ -1,34 +1,38 @@
+const fs = require('fs');
 const path = require('path');
-const sqlite3 = require('sqlite3').verbose();
+const initSqlJs = require('sql.js');
 
 const dbPath = path.join(__dirname, 'export_buyers.db');
-const db = new sqlite3.Database(dbPath);
+let db = null;
 
-function run(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.run(sql, params, function (err) {
-      if (err) return reject(err);
-      resolve({ lastID: this.lastID, changes: this.changes });
-    });
-  });
+function saveDb() {
+  if (!db) return;
+  const data = db.export();
+  fs.writeFileSync(dbPath, Buffer.from(data));
 }
 
-function get(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.get(sql, params, (err, row) => {
-      if (err) return reject(err);
-      resolve(row);
-    });
-  });
+async function run(sql, params = []) {
+  db.run(sql, params);
+  const res = db.exec('SELECT last_insert_rowid() AS id');
+  const lastID = res.length && res[0].values.length ? res[0].values[0][0] : null;
+  saveDb();
+  return { lastID };
 }
 
-function all(sql, params = []) {
-  return new Promise((resolve, reject) => {
-    db.all(sql, params, (err, rows) => {
-      if (err) return reject(err);
-      resolve(rows);
-    });
-  });
+async function all(sql, params = []) {
+  const stmt = db.prepare(sql);
+  if (params && params.length) stmt.bind(params);
+  const rows = [];
+  while (stmt.step()) {
+    rows.push(stmt.getAsObject());
+  }
+  stmt.free();
+  return rows;
+}
+
+async function get(sql, params = []) {
+  const rows = await all(sql, params);
+  return rows[0] || undefined;
 }
 
 function normalizeDomain(rawUrl) {
@@ -42,6 +46,14 @@ function normalizeDomain(rawUrl) {
 }
 
 async function initDb() {
+  const SQL = await initSqlJs();
+  if (fs.existsSync(dbPath)) {
+    const fileBuffer = fs.readFileSync(dbPath);
+    db = new SQL.Database(fileBuffer);
+  } else {
+    db = new SQL.Database();
+  }
+
   await run(`
     CREATE TABLE IF NOT EXISTS leads (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,7 +109,6 @@ async function insertLead(lead) {
   const domain = normalizeDomain(website);
   const location = (lead.location || '').trim();
 
-  // Duplicate check: match by email first, then domain (if no email), then company + location
   let existing = null;
   if (email) {
     existing = await get(`SELECT id FROM leads WHERE email = ?`, [email]);
@@ -137,4 +148,4 @@ async function insertLead(lead) {
   return { inserted: true, duplicate: false, id: result.lastID };
 }
 
-module.exports = { db, run, get, all, initDb, insertLead, normalizeDomain };
+module.exports = { run, get, all, initDb, insertLead, normalizeDomain };
