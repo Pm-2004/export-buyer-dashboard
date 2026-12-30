@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,29 +11,29 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --ink: #1C1917;
-      --ink-muted: #57534E;
-      --terracotta: #C2410C;
-      --teal: #0F766E;
-      --marigold: #D97706;
+      --bg-obsidian: #0E0C0A;
+      --ink-light: #F5F1E8;
+      --ink-muted: #A39B8F;
+      --amber: #F59E0B;
+      --teal: #14B8A6;
     }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: var(--ink);
-      background-color: #F4EFE6;
+      color: var(--ink-light);
+      background-color: var(--bg-obsidian);
       -webkit-font-smoothing: antialiased;
       position: relative;
     }
-    /* Atmospheric layered showroom backdrop */
+    /* Deep atmospheric showroom backdrop */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: -2;
       background-image:
-        radial-gradient(circle at 12% 18%, rgba(217, 119, 6, 0.16), transparent 45%),
-        radial-gradient(circle at 88% 15%, rgba(15, 118, 110, 0.18), transparent 42%),
-        radial-gradient(circle at 75% 88%, rgba(194, 65, 12, 0.14), transparent 48%),
-        linear-gradient(135deg, #F7F2E8 0%, #EFE8DC 55%, #E9F0EE 100%);
+        radial-gradient(circle at 12% 16%, rgba(217, 119, 6, 0.16), transparent 44%),
+        radial-gradient(circle at 88% 14%, rgba(20, 184, 166, 0.14), transparent 42%),
+        radial-gradient(circle at 74% 88%, rgba(194, 65, 12, 0.14), transparent 48%),
+        linear-gradient(145deg, #0D0B09 0%, #14110E 55%, #0D1514 100%);
     }
     .ambient-photo {
       position: fixed;
@@ -42,29 +42,41 @@
       background-image: url('/images/hero-craft.png');
       background-size: cover;
       background-position: center;
-      opacity: 0.11;
-      filter: saturate(1.15) contrast(1.02);
+      opacity: 0.16;
+      filter: saturate(1.1) brightness(0.65);
       pointer-events: none;
     }
     .hero-banner {
       background-image:
-        linear-gradient(112deg, rgba(24, 20, 18, 0.88) 0%, rgba(124, 45, 18, 0.72) 52%, rgba(15, 118, 110, 0.62) 100%),
+        linear-gradient(112deg, rgba(14, 11, 9, 0.90) 0%, rgba(120, 48, 16, 0.68) 54%, rgba(15, 118, 110, 0.52) 100%),
         url('/images/hero-craft.png');
       background-size: cover;
       background-position: center 58%;
+      border: 1px solid rgba(245, 158, 11, 0.22);
     }
     .glass-card {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(226, 218, 205, 0.9);
-      box-shadow: 0 4px 20px -6px rgba(28, 25, 23, 0.08);
+      background: rgba(23, 20, 17, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 240, 215, 0.09);
+      box-shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.55);
       transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
     .glass-card-hover:hover {
       transform: translateY(-2px);
-      box-shadow: 0 12px 26px -10px rgba(28, 25, 23, 0.14);
-      border-color: rgba(194, 65, 12, 0.35);
+      box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.7);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .dark-input {
+      background: rgba(14, 12, 10, 0.85);
+      border: 1px solid rgba(255, 240, 215, 0.14);
+      color: #F5F1E8;
+    }
+    .dark-input::placeholder { color: #78716C; }
+    .dark-input:focus {
+      outline: none;
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16);
     }
     .font-serif-display { font-family: 'Fraunces', Georgia, serif; }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
@@ -81,33 +93,33 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .nav-item.active {
-      background: linear-gradient(90deg, rgba(194, 65, 12, 0.13), rgba(217, 119, 6, 0.06));
-      color: #1C1917;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.03));
+      color: #FEF3C7;
       font-weight: 600;
-      border-left: 3px solid #C2410C;
+      border-left: 3px solid #F59E0B;
     }
-    .nav-item.active svg { color: #C2410C; }
+    .nav-item.active svg { color: #F59E0B; }
     .drawer-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .drawer-panel { transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
     .drawer-backdrop.open .drawer-panel { transform: translateX(0); }
-    .dropzone.dragover { border-color: #C2410C; background-color: #FFF7ED; }
-    .preset-card.selected { ring: 2px; border-color: #C2410C; box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.22); }
+    .dropzone.dragover { border-color: #F59E0B; background-color: rgba(245, 158, 11, 0.08); }
+    .preset-card.selected { border-color: #F59E0B; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25); }
     .spinner {
-      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35);
+      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3);
       border-top-color: #fff; border-radius: 50%; display: inline-block;
       animation: spin 0.65s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .pulse-dot {
-      width: 8px; height: 8px; border-radius: 9999px; background: #34D399;
-      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+      width: 8px; height: 8px; border-radius: 9999px; background: #2DD4BF;
+      box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.7);
       animation: pulseRing 2s infinite;
     }
     @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
-      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(45, 212, 191, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0); }
     }
   </style>
 </head>
@@ -116,64 +128,64 @@
   <div class="ambient-photo"></div>
 
   <!-- Left Trade Desk Sidebar -->
-  <aside class="w-full lg:w-64 bg-white/85 backdrop-blur-md border-b lg:border-b-0 lg:border-r border-[#E2DACD] flex flex-col justify-between shrink-0 z-20">
+  <aside class="w-full lg:w-64 bg-[#14110E]/90 backdrop-blur-xl border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between shrink-0 z-20">
     <div>
-      <div class="px-5 py-5 border-b border-[#E8E1D5] flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#C2410C] via-[#B45309] to-[#0F766E] text-white flex items-center justify-center font-serif-display text-xl font-bold shadow-sm">
+      <div class="px-5 py-5 border-b border-white/10 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F59E0B] via-[#D97706] to-[#0F766E] text-[#14110E] flex items-center justify-center font-serif-display text-xl font-bold shadow-md">
           K
         </div>
         <div>
-          <h1 class="font-serif-display text-lg font-semibold leading-tight text-[#1C1917]">KalaSetu</h1>
-          <p class="text-[11px] text-[#0F766E] font-medium tracking-wide uppercase">Export Trade Desk</p>
+          <h1 class="font-serif-display text-lg font-semibold leading-tight text-[#F5F1E8]">KalaSetu</h1>
+          <p class="text-[11px] text-[#2DD4BF] font-medium tracking-wide uppercase">Export Trade Desk</p>
         </div>
       </div>
 
       <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto">
-        <button data-view="overview" class="nav-item active flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#57534E] hover:bg-[#F5F0E6] transition whitespace-nowrap">
+        <button data-view="overview" class="nav-item active flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#A39B8F] hover:bg-white/5 hover:text-[#F5F1E8] transition whitespace-nowrap">
           <span class="flex items-center gap-2.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
             Overview
           </span>
         </button>
 
-        <button data-view="prospecting" class="nav-item flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#57534E] hover:bg-[#F5F0E6] transition whitespace-nowrap">
+        <button data-view="prospecting" class="nav-item flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#A39B8F] hover:bg-white/5 hover:text-[#F5F1E8] transition whitespace-nowrap">
           <span class="flex items-center gap-2.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
             Find Buyers
           </span>
         </button>
 
-        <button data-view="ledger" class="nav-item flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#57534E] hover:bg-[#F5F0E6] transition whitespace-nowrap">
+        <button data-view="ledger" class="nav-item flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#A39B8F] hover:bg-white/5 hover:text-[#F5F1E8] transition whitespace-nowrap">
           <span class="flex items-center gap-2.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
             Buyer Ledger
           </span>
-          <span id="navLeadCount" class="font-mono-code text-[11px] bg-[#FEF3C7] text-[#92400E] px-1.5 py-0.5 rounded font-medium">0</span>
+          <span id="navLeadCount" class="font-mono-code text-[11px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-medium">0</span>
         </button>
 
-        <button data-view="outreach" class="nav-item flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#57534E] hover:bg-[#F5F0E6] transition whitespace-nowrap">
+        <button data-view="outreach" class="nav-item flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm text-[#A39B8F] hover:bg-white/5 hover:text-[#F5F1E8] transition whitespace-nowrap">
           <span class="flex items-center gap-2.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             Outreach Desk
           </span>
-          <span id="navSentCount" class="font-mono-code text-[11px] bg-[#CCFBF1] text-[#0F766E] px-1.5 py-0.5 rounded font-medium">0</span>
+          <span id="navSentCount" class="font-mono-code text-[11px] bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded font-medium">0</span>
         </button>
       </nav>
     </div>
 
-    <div class="p-4 border-t border-[#E8E1D5] space-y-2.5 hidden lg:block bg-[#FAF7F1]/70">
-      <div class="flex items-center gap-2 text-[11px] text-[#0F766E] font-medium">
+    <div class="p-4 border-t border-white/10 space-y-2.5 hidden lg:block bg-black/25">
+      <div class="flex items-center gap-2 text-[11px] text-[#2DD4BF] font-medium">
         <span class="pulse-dot"></span>
-        <span>India → US Trade Corridor</span>
+        <span>India → Global Trade Desk</span>
       </div>
-      <p class="text-[11px] text-[#6B655E] leading-relaxed">
-        Focus: <span class="text-[#1C1917] font-medium">Singing Bowls, Brass Lamps & Artisan Decor</span>
+      <p class="text-[11px] text-[#A39B8F] leading-relaxed">
+        Focus: <span class="text-[#F5F1E8] font-medium">Singing Bowls, Brass Lamps & Artisan Decor</span>
       </p>
       <div class="flex gap-2 pt-1">
-        <a href="/api/export-csv" class="flex-1 text-center text-xs font-medium border border-[#D6CEC0] bg-white hover:bg-[#F5EFE5] text-[#1C1917] py-2 rounded-lg transition">
+        <a href="/api/export-csv" class="flex-1 text-center text-xs font-medium border border-white/15 bg-white/5 hover:bg-white/10 text-[#F5F1E8] py-2 rounded-lg transition">
           Export Sheet
         </a>
-        <button id="btnResetSide" class="text-xs font-medium border border-[#E5DDD0] hover:border-[#9F1239] hover:text-[#9F1239] text-[#6B655E] px-3 py-2 rounded-lg transition">
+        <button id="btnResetSide" class="text-xs font-medium border border-white/10 hover:border-rose-500/60 hover:text-rose-400 text-[#A39B8F] px-3 py-2 rounded-lg transition">
           Reset
         </button>
       </div>
@@ -183,18 +195,18 @@
   <!-- Main Workspace -->
   <div class="flex-1 flex flex-col min-w-0">
     <!-- Top Context Bar -->
-    <header class="bg-white/75 backdrop-blur-md border-b border-[#E2DACD] sticky top-0 z-20">
+    <header class="bg-[#14110E]/80 backdrop-blur-xl border-b border-white/10 sticky top-0 z-20">
       <div class="max-w-6xl mx-auto px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="viewTitle" class="font-serif-display text-xl font-semibold text-[#1C1917]">Trade Overview</h2>
-          <p id="viewSubtitle" class="text-xs text-[#6B655E]">Track buyer sourcing, domain checks, B2B qualification, and catalog outreach.</p>
+          <h2 id="viewTitle" class="font-serif-display text-xl font-semibold text-[#F5F1E8]">Trade Overview</h2>
+          <p id="viewSubtitle" class="text-xs text-[#A39B8F]">Track buyer sourcing, domain checks, B2B qualification, and catalog outreach.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btnSeedDemo" class="inline-flex items-center gap-1.5 bg-white border border-[#D6CEC0] hover:border-[#C2410C] text-[#1C1917] text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
-            <svg class="w-3.5 h-3.5 text-[#C2410C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <button id="btnSeedDemo" class="inline-flex items-center gap-1.5 bg-white/5 border border-white/15 hover:border-amber-400/60 text-[#F5F1E8] text-xs font-medium px-3.5 py-2 rounded-lg transition">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             Load US Trade Sheet
           </button>
-          <button id="btnQuickLedger" class="bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-xs font-medium px-4 py-2 rounded-lg transition shadow-sm">
+          <button id="btnQuickLedger" class="bg-gradient-to-r from-[#D97706] to-[#B45309] hover:from-[#F59E0B] hover:to-[#D97706] text-[#14110E] text-xs font-semibold px-4 py-2 rounded-lg transition shadow-md">
             Open Buyer Ledger
           </button>
         </div>
@@ -205,66 +217,65 @@
 
       <!-- VIEW 1: OVERVIEW -->
       <section id="view-overview" class="view-panel active space-y-6">
-
         <!-- Full-Bleed Showroom Hero Banner -->
-        <div class="hero-banner rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+        <div class="hero-banner rounded-2xl p-6 sm:p-8 text-white shadow-2xl relative overflow-hidden">
           <div class="max-w-2xl space-y-3 relative z-10">
-            <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 rounded-full px-3 py-1 text-[11px] font-medium tracking-wide">
+            <div class="inline-flex items-center gap-2 bg-black/35 backdrop-blur-md border border-amber-400/30 rounded-full px-3 py-1 text-[11px] font-medium tracking-wide text-amber-200">
               <span class="pulse-dot"></span>
-              <span>KALASETU EXPORT DESK · MORADABAD & JAIPUR TO USA</span>
+              <span>KALASETU EXPORT DESK · MORADABAD & JAIPUR TO GLOBAL SHOWROOMS</span>
             </div>
-            <h2 class="font-serif-display text-2xl sm:text-3xl font-semibold leading-snug">
+            <h2 class="font-serif-display text-2xl sm:text-3xl font-semibold leading-snug text-[#FAF6EE]">
               Handcrafted in India, Placed in Overseas Showrooms.
             </h2>
-            <p class="text-xs sm:text-sm text-amber-50/90 leading-relaxed max-w-xl">
-              Discover US showrooms and wellness stores city-by-city, verify live DNS mail servers, qualify genuine B2B buyers, and dispatch personalized catalog PDFs from one workspace.
+            <p class="text-xs sm:text-sm text-amber-50/85 leading-relaxed max-w-xl">
+              Discover international showrooms and wellness stores city-by-city, verify live DNS mail servers, qualify genuine B2B buyers, and dispatch personalized catalog PDFs from one workspace.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-2">
-              <button id="btnRunGuidedDemo" class="inline-flex items-center gap-2 bg-[#F59E0B] hover:bg-[#D97706] text-[#1C1917] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow transition">
+              <button id="btnRunGuidedDemo" class="inline-flex items-center gap-2 bg-[#F59E0B] hover:bg-[#FBBF24] text-[#14110E] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg transition">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 Run Live Guided Demo
               </button>
-              <button data-goto="prospecting" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/30 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+              <button data-goto="prospecting" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
                 Find Buyers by City
               </button>
             </div>
           </div>
 
           <!-- Live Guided Demo Step Pill Bar -->
-          <div id="demoStepBar" class="hidden mt-5 pt-4 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-            <div id="step-1" class="bg-white/10 rounded-lg px-3 py-2 text-amber-100/80">1. Import Trade Sheet</div>
-            <div id="step-2" class="bg-white/10 rounded-lg px-3 py-2 text-amber-100/80">2. Verify MX Servers</div>
-            <div id="step-3" class="bg-white/10 rounded-lg px-3 py-2 text-amber-100/80">3. Qualify B2B Leads</div>
-            <div id="step-4" class="bg-white/10 rounded-lg px-3 py-2 text-amber-100/80">4. Queue for Outreach</div>
+          <div id="demoStepBar" class="hidden mt-5 pt-4 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+            <div id="step-1" class="bg-black/35 rounded-lg px-3 py-2 text-amber-100/80">1. Import Trade Sheet</div>
+            <div id="step-2" class="bg-black/35 rounded-lg px-3 py-2 text-amber-100/80">2. Verify MX Servers</div>
+            <div id="step-3" class="bg-black/35 rounded-lg px-3 py-2 text-amber-100/80">3. Qualify B2B Leads</div>
+            <div id="step-4" class="bg-black/35 rounded-lg px-3 py-2 text-amber-100/80">4. Queue for Outreach</div>
           </div>
         </div>
 
         <!-- Colorful KPI Row -->
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#1E3A5F]">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#57534E]">Buyers Logged</p>
-            <p id="kpiTotal" class="font-serif-display text-3xl font-semibold text-[#1C1917] mt-1">0</p>
-            <p class="text-[11px] text-[#6B655E] mt-1">Unique accounts</p>
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#38BDF8]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A39B8F]">Buyers Logged</p>
+            <p id="kpiTotal" class="font-serif-display text-3xl font-semibold text-[#F5F1E8] mt-1">0</p>
+            <p class="text-[11px] text-[#8C8479] mt-1">Unique accounts</p>
           </div>
-          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#0F766E]">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">Verified Mail</p>
-            <p id="kpiValid" class="font-serif-display text-3xl font-semibold text-[#0F766E] mt-1">0</p>
-            <p id="kpiValidPct" class="text-[11px] text-[#6B655E] mt-1">DNS MX confirmed</p>
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#2DD4BF]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#2DD4BF]">Verified Mail</p>
+            <p id="kpiValid" class="font-serif-display text-3xl font-semibold text-[#2DD4BF] mt-1">0</p>
+            <p id="kpiValidPct" class="text-[11px] text-[#8C8479] mt-1">DNS MX confirmed</p>
           </div>
-          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#C2410C]">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#C2410C]">Qualified B2B</p>
-            <p id="kpiB2b" class="font-serif-display text-3xl font-semibold text-[#C2410C] mt-1">0</p>
-            <p id="kpiB2bPct" class="text-[11px] text-[#6B655E] mt-1">Showrooms & trade</p>
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#FB923C]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#FB923C]">Qualified B2B</p>
+            <p id="kpiB2b" class="font-serif-display text-3xl font-semibold text-[#FB923C] mt-1">0</p>
+            <p id="kpiB2bPct" class="text-[11px] text-[#8C8479] mt-1">Showrooms & trade</p>
           </div>
-          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#D97706]">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">Dupes Stopped</p>
-            <p id="kpiDupes" class="font-serif-display text-3xl font-semibold text-[#B45309] mt-1">0</p>
-            <p class="text-[11px] text-[#6B655E] mt-1">Repeat protection</p>
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#FBBF24]">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#FBBF24]">Dupes Stopped</p>
+            <p id="kpiDupes" class="font-serif-display text-3xl font-semibold text-[#FBBF24] mt-1">0</p>
+            <p class="text-[11px] text-[#8C8479] mt-1">Repeat protection</p>
           </div>
-          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#15803D] col-span-2 lg:col-span-1">
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">Pitches Sent</p>
-            <p id="kpiSent" class="font-serif-display text-3xl font-semibold text-[#15803D] mt-1">0</p>
-            <p class="text-[11px] text-[#6B655E] mt-1">Catalog outreach</p>
+          <div class="glass-card glass-card-hover rounded-xl p-4 border-t-4 border-t-[#4ADE80] col-span-2 lg:col-span-1">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#4ADE80]">Pitches Sent</p>
+            <p id="kpiSent" class="font-serif-display text-3xl font-semibold text-[#4ADE80] mt-1">0</p>
+            <p class="text-[11px] text-[#8C8479] mt-1">Catalog outreach</p>
           </div>
         </div>
 
@@ -273,10 +284,10 @@
           <div class="lg:col-span-2 glass-card rounded-xl p-5">
             <div class="flex items-center justify-between mb-4">
               <div>
-                <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Sourcing & Qualification Funnel</h3>
-                <p class="text-xs text-[#6B655E]">Real-time volume across discovery, MX checks, and outreach</p>
+                <h3 class="font-serif-display text-base font-semibold text-[#F5F1E8]">Sourcing & Qualification Funnel</h3>
+                <p class="text-xs text-[#A39B8F]">Real-time volume across discovery, MX checks, and outreach</p>
               </div>
-              <span class="font-mono-code text-[10px] text-[#0F766E] bg-[#CCFBF1] px-2.5 py-1 rounded-full font-medium">LIVE METRICS</span>
+              <span class="font-mono-code text-[10px] text-[#2DD4BF] bg-teal-500/15 border border-teal-400/25 px-2.5 py-1 rounded-full font-medium">LIVE METRICS</span>
             </div>
             <div class="h-60">
               <canvas id="pipelineChart"></canvas>
@@ -285,15 +296,15 @@
 
           <div class="glass-card rounded-xl p-5 flex flex-col justify-between">
             <div>
-              <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Buyer Mix Breakdown</h3>
-              <p class="text-xs text-[#6B655E] mb-3">Trade B2B vs. personal inquiries</p>
+              <h3 class="font-serif-display text-base font-semibold text-[#F5F1E8]">Buyer Mix Breakdown</h3>
+              <p class="text-xs text-[#A39B8F] mb-3">Trade B2B vs. personal inquiries</p>
             </div>
             <div class="h-52">
               <canvas id="mixChart"></canvas>
             </div>
-            <div class="pt-3 mt-3 border-t border-[#E8E1D5] flex gap-2">
-              <button data-goto="ledger" class="flex-1 bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium py-2 rounded-lg transition">Inspect Ledger</button>
-              <button data-goto="outreach" class="flex-1 bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FED7AA] text-xs font-medium py-2 rounded-lg transition">Outreach Desk</button>
+            <div class="pt-3 mt-3 border-t border-white/10 flex gap-2">
+              <button data-goto="ledger" class="flex-1 bg-teal-600 hover:bg-teal-500 text-white text-xs font-medium py-2 rounded-lg transition">Inspect Ledger</button>
+              <button data-goto="outreach" class="flex-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 text-xs font-medium py-2 rounded-lg transition">Outreach Desk</button>
             </div>
           </div>
         </div>
@@ -301,76 +312,75 @@
 
       <!-- VIEW 2: FIND BUYERS (PROSPECTING) -->
       <section id="view-prospecting" class="view-panel space-y-6">
-        <!-- Colorful Interactive Niche Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#C2410C]" data-p="Singing Bowls" data-c="United States" data-s="Texas" data-city="Houston">
-            <p class="text-[10px] font-mono-code uppercase text-[#C2410C] font-semibold">Wellness & Sound</p>
-            <p class="font-serif-display text-base font-semibold text-[#1C1917] mt-0.5">Singing Bowls</p>
-            <p class="text-xs text-[#6B655E] mt-1">Houston, Texas · USA</p>
+          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#FB923C]" data-p="Singing Bowls" data-c="United States" data-s="Texas" data-city="Houston">
+            <p class="text-[10px] font-mono-code uppercase text-[#FB923C] font-semibold">Wellness & Sound</p>
+            <p class="font-serif-display text-base font-semibold text-[#F5F1E8] mt-0.5">Singing Bowls</p>
+            <p class="text-xs text-[#A39B8F] mt-1">Houston, Texas · USA</p>
           </button>
-          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#0F766E]" data-p="Home Decor Showroom" data-c="United States" data-s="Texas" data-city="Austin">
-            <p class="text-[10px] font-mono-code uppercase text-[#0F766E] font-semibold">Retail Showrooms</p>
-            <p class="font-serif-display text-base font-semibold text-[#1C1917] mt-0.5">Home Decor</p>
-            <p class="text-xs text-[#6B655E] mt-1">Austin, Texas · USA</p>
+          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#2DD4BF]" data-p="Home Decor Showroom" data-c="United States" data-s="Texas" data-city="Austin">
+            <p class="text-[10px] font-mono-code uppercase text-[#2DD4BF] font-semibold">Retail Showrooms</p>
+            <p class="font-serif-display text-base font-semibold text-[#F5F1E8] mt-0.5">Home Decor</p>
+            <p class="text-xs text-[#A39B8F] mt-1">Austin, Texas · USA</p>
           </button>
-          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#D97706]" data-p="Brass Lamps" data-c="United States" data-s="California" data-city="Los Angeles">
-            <p class="text-[10px] font-mono-code uppercase text-[#B45309] font-semibold">Moradabad Lighting</p>
-            <p class="font-serif-display text-base font-semibold text-[#1C1917] mt-0.5">Brass Lamps</p>
-            <p class="text-xs text-[#6B655E] mt-1">Los Angeles, CA · USA</p>
+          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#FBBF24]" data-p="Brass Lamps" data-c="United States" data-s="California" data-city="Los Angeles">
+            <p class="text-[10px] font-mono-code uppercase text-[#FBBF24] font-semibold">Moradabad Lighting</p>
+            <p class="font-serif-display text-base font-semibold text-[#F5F1E8] mt-0.5">Brass Lamps</p>
+            <p class="text-xs text-[#A39B8F] mt-1">Los Angeles, CA · USA</p>
           </button>
-          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#15803D]" data-p="Yoga & Meditation Studio" data-c="United States" data-s="New York" data-city="Brooklyn">
-            <p class="text-[10px] font-mono-code uppercase text-[#15803D] font-semibold">Boutique Studios</p>
-            <p class="font-serif-display text-base font-semibold text-[#1C1917] mt-0.5">Yoga & Wellness</p>
-            <p class="text-xs text-[#6B655E] mt-1">Brooklyn, NY · USA</p>
+          <button type="button" class="preset-card glass-card glass-card-hover text-left rounded-xl p-4 border-l-4 border-l-[#4ADE80]" data-p="Yoga & Meditation Studio" data-c="United States" data-s="New York" data-city="Brooklyn">
+            <p class="text-[10px] font-mono-code uppercase text-[#4ADE80] font-semibold">Boutique Studios</p>
+            <p class="font-serif-display text-base font-semibold text-[#F5F1E8] mt-0.5">Yoga & Wellness</p>
+            <p class="text-xs text-[#A39B8F] mt-1">Brooklyn, NY · USA</p>
           </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
           <div class="lg:col-span-3 glass-card rounded-xl p-5 space-y-4">
             <div>
-              <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Regional Showroom Search</h3>
-              <p class="text-xs text-[#6B655E]">Drilling down from Country → State → City surfaces targeted US showrooms and pulls contact emails from their websites.</p>
+              <h3 class="font-serif-display text-base font-semibold text-[#F5F1E8]">Regional Showroom Search</h3>
+              <p class="text-xs text-[#A39B8F]">Drilling down from Country → State → City surfaces targeted US showrooms and pulls contact emails from their websites.</p>
             </div>
 
             <form id="discoverForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Product / Store Type</label>
-                <input id="inputProduct" type="text" value="Singing Bowls" required class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+                <label class="block text-[11px] font-medium text-[#A39B8F] mb-1">Product / Store Type</label>
+                <input id="inputProduct" type="text" value="Singing Bowls" required class="w-full dark-input rounded-lg px-3 py-2 text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Target Country</label>
-                <input id="inputCountry" type="text" value="United States" required class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+                <label class="block text-[11px] font-medium text-[#A39B8F] mb-1">Target Country</label>
+                <input id="inputCountry" type="text" value="United States" required class="w-full dark-input rounded-lg px-3 py-2 text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-[#57534E] mb-1">State / Region</label>
-                <input id="inputState" type="text" value="Texas" class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+                <label class="block text-[11px] font-medium text-[#A39B8F] mb-1">State / Region</label>
+                <input id="inputState" type="text" value="Texas" class="w-full dark-input rounded-lg px-3 py-2 text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-[#57534E] mb-1">City</label>
-                <input id="inputCity" type="text" value="Houston" class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+                <label class="block text-[11px] font-medium text-[#A39B8F] mb-1">City</label>
+                <input id="inputCity" type="text" value="Houston" class="w-full dark-input rounded-lg px-3 py-2 text-sm" />
               </div>
               <div class="sm:col-span-2 pt-1 flex flex-wrap items-center justify-between gap-3">
-                <button type="submit" id="btnDiscover" class="inline-flex items-center gap-2 bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-sm font-medium px-5 py-2.5 rounded-lg transition shadow-sm">
+                <button type="submit" id="btnDiscover" class="inline-flex items-center gap-2 bg-gradient-to-r from-[#D97706] to-[#B45309] hover:from-[#F59E0B] hover:to-[#D97706] text-[#14110E] text-sm font-semibold px-5 py-2.5 rounded-lg transition shadow-md">
                   Search & Pull Contacts
                 </button>
-                <span class="text-[11px] text-[#6B655E]">Live Google Maps API + Contact Page Scanner</span>
+                <span class="text-[11px] text-[#8C8479]">Live Google Maps API + Contact Page Scanner</span>
               </div>
             </form>
           </div>
 
           <div class="lg:col-span-2 glass-card rounded-xl p-5 flex flex-col justify-between space-y-4">
             <div>
-              <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Import Trade Sheet (CSV)</h3>
-              <p class="text-xs text-[#6B655E]">Upload lists collected from LinkedIn, ImportYeti, or trade directories. Duplicates are blocked automatically.</p>
+              <h3 class="font-serif-display text-base font-semibold text-[#F5F1E8]">Import Trade Sheet (CSV)</h3>
+              <p class="text-xs text-[#A39B8F]">Upload lists collected from LinkedIn, ImportYeti, or trade directories. Duplicates are blocked automatically.</p>
             </div>
             <form id="csvForm" class="space-y-3">
-              <label id="csvDropzone" class="dropzone flex flex-col items-center justify-center border-2 border-dashed border-[#D6CEC0] rounded-xl p-6 text-center cursor-pointer hover:border-[#0F766E] transition bg-[#FAF7F1]/80">
-                <svg class="w-7 h-7 text-[#0F766E] mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-                <span id="csvLabel" class="text-xs font-medium text-[#1C1917]">Drop a .csv file here, or click to browse</span>
-                <span class="text-[11px] text-[#6B655E] mt-1">company_name, email, phone, website, location</span>
+              <label id="csvDropzone" class="dropzone flex flex-col items-center justify-center border-2 border-dashed border-white/15 rounded-xl p-6 text-center cursor-pointer hover:border-[#2DD4BF] transition bg-black/30">
+                <svg class="w-7 h-7 text-[#2DD4BF] mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+                <span id="csvLabel" class="text-xs font-medium text-[#F5F1E8]">Drop a .csv file here, or click to browse</span>
+                <span class="text-[11px] text-[#8C8479] mt-1">company_name, email, phone, website, location</span>
                 <input id="csvFile" type="file" accept=".csv" class="hidden" />
               </label>
-              <button type="submit" id="btnImportCsv" class="w-full bg-[#0F766E] hover:bg-[#115E59] text-white text-sm font-medium py-2.5 rounded-lg transition shadow-sm">
+              <button type="submit" id="btnImportCsv" class="w-full bg-teal-600 hover:bg-teal-500 text-white text-sm font-medium py-2.5 rounded-lg transition shadow-sm">
                 Import Selected CSV
               </button>
             </form>
@@ -379,18 +389,18 @@
 
         <div class="glass-card rounded-xl p-5">
           <div class="mb-3">
-            <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Log a Single Buyer Manually</h3>
-            <p class="text-xs text-[#6B655E]">Add a showroom buyer you found on LinkedIn or spoke with over a cold call.</p>
+            <h3 class="font-serif-display text-base font-semibold text-[#F5F1E8]">Log a Single Buyer Manually</h3>
+            <p class="text-xs text-[#A39B8F]">Add a showroom buyer you found on LinkedIn or spoke with over a cold call.</p>
           </div>
           <form id="manualForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input id="mCompany" type="text" placeholder="Company / Showroom Name *" required class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
-            <input id="mContact" type="text" placeholder="Buyer / Contact Name" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
-            <input id="mEmail" type="email" placeholder="Email Address" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
-            <input id="mPhone" type="text" placeholder="Phone Number" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
-            <input id="mWebsite" type="text" placeholder="Website URL" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
-            <input id="mLocation" type="text" placeholder="City, State, Country" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
-            <input id="mProduct" type="text" placeholder="Product Category (e.g. Singing Bowls)" class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#0F766E]" />
-            <button type="submit" class="bg-[#15803D] hover:bg-[#166534] text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
+            <input id="mCompany" type="text" placeholder="Company / Showroom Name *" required class="dark-input rounded-lg px-3 py-2 text-sm" />
+            <input id="mContact" type="text" placeholder="Buyer / Contact Name" class="dark-input rounded-lg px-3 py-2 text-sm" />
+            <input id="mEmail" type="email" placeholder="Email Address" class="dark-input rounded-lg px-3 py-2 text-sm" />
+            <input id="mPhone" type="text" placeholder="Phone Number" class="dark-input rounded-lg px-3 py-2 text-sm" />
+            <input id="mWebsite" type="text" placeholder="Website URL" class="dark-input rounded-lg px-3 py-2 text-sm" />
+            <input id="mLocation" type="text" placeholder="City, State, Country" class="dark-input rounded-lg px-3 py-2 text-sm" />
+            <input id="mProduct" type="text" placeholder="Product Category (e.g. Singing Bowls)" class="dark-input rounded-lg px-3 py-2 text-sm" />
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition shadow-sm">
               Add to Ledger
             </button>
           </form>
@@ -402,42 +412,42 @@
         <div class="glass-card rounded-xl p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Overseas Buyer Ledger</h3>
-              <p class="text-xs text-[#6B655E]">Click any row to open the Buyer Inspector Drawer. Check rows to queue for outreach.</p>
+              <h3 class="font-serif-display text-base font-semibold text-[#F5F1E8]">Overseas Buyer Ledger</h3>
+              <p class="text-xs text-[#A39B8F]">Click any row to open the Buyer Inspector Drawer. Check rows to queue for outreach.</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button id="btnValidate" class="inline-flex items-center gap-1.5 bg-[#0F766E] hover:bg-[#115E59] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
+              <button id="btnValidate" class="inline-flex items-center gap-1.5 bg-teal-600 hover:bg-teal-500 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
                 Verify Emails (MX)
               </button>
-              <button id="btnClassify" class="inline-flex items-center gap-1.5 bg-[#1E3A5F] hover:bg-[#172554] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
+              <button id="btnClassify" class="inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
                 Qualify B2B Leads
               </button>
-              <button id="btnSelectB2b" class="bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#F59E0B]/40 text-[#92400E] text-xs font-medium px-3.5 py-2 rounded-lg transition">
+              <button id="btnSelectB2b" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 text-xs font-medium px-3.5 py-2 rounded-lg transition">
                 Select Ready B2B
               </button>
-              <button id="btnGoOutreachFromLedger" class="bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-xs font-medium px-3.5 py-2 rounded-lg transition shadow-sm">
+              <button id="btnGoOutreachFromLedger" class="bg-gradient-to-r from-[#D97706] to-[#B45309] hover:from-[#F59E0B] hover:to-[#D97706] text-[#14110E] text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm">
                 Pitch Selected (<span id="ledgerSelectedCount">0</span>)
               </button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input id="filterSearch" type="text" placeholder="Filter by company, city, email..." class="bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#C2410C]" />
-            <select id="filterEmailStatus" class="border border-[#D6CEC0] rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-[#C2410C]">
+            <input id="filterSearch" type="text" placeholder="Filter by company, city, email..." class="dark-input rounded-lg px-3 py-2 text-xs" />
+            <select id="filterEmailStatus" class="dark-input rounded-lg px-3 py-2 text-xs">
               <option value="ALL">Email: All</option>
               <option value="Valid">Verified (Valid)</option>
               <option value="Invalid">Bounced / Invalid</option>
               <option value="Pending">Unchecked</option>
               <option value="Missing">No Email</option>
             </select>
-            <select id="filterAi" class="border border-[#D6CEC0] rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-[#C2410C]">
+            <select id="filterAi" class="dark-input rounded-lg px-3 py-2 text-xs">
               <option value="ALL">Buyer Fit: All</option>
               <option value="B2B_BUYER">Trade / B2B Buyer</option>
               <option value="INDIVIDUAL">Individual / Personal</option>
               <option value="IRRELEVANT">Not a Fit</option>
               <option value="Unclassified">Unqualified</option>
             </select>
-            <select id="filterOutreach" class="border border-[#D6CEC0] rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:border-[#C2410C]">
+            <select id="filterOutreach" class="dark-input rounded-lg px-3 py-2 text-xs">
               <option value="ALL">Outreach: All</option>
               <option value="Pending">Not Contacted</option>
               <option value="Sent">Pitched (Sent)</option>
@@ -445,11 +455,11 @@
             </select>
           </div>
 
-          <div class="overflow-x-auto border border-[#E5DDD0] rounded-xl bg-white">
+          <div class="overflow-x-auto border border-white/10 rounded-xl bg-[#120F0D]/80">
             <table class="min-w-full text-xs text-left">
-              <thead class="bg-[#FAF6EE] text-[#6B655E] uppercase tracking-wider text-[10px] border-b border-[#E5DDD0]">
+              <thead class="bg-white/5 text-[#A39B8F] uppercase tracking-wider text-[10px] border-b border-white/10">
                 <tr>
-                  <th class="px-3 py-3 w-8"><input id="selectAllCheckbox" type="checkbox" class="accent-[#C2410C]" /></th>
+                  <th class="px-3 py-3 w-8"><input id="selectAllCheckbox" type="checkbox" class="accent-[#F59E0B]" /></th>
                   <th class="px-3 py-3">Company & Source</th>
                   <th class="px-3 py-3">Contact Details</th>
                   <th class="px-3 py-3">Market & Category</th>
@@ -458,12 +468,27 @@
                   <th class="px-3 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody id="leadsTableBody" class="divide-y divide-[#F0EAE0] bg-white">
+              <tbody id="leadsTableBody" class="divide-y divide-white/5">
                 <tr>
-                  <td colspan="7" class="px-4 py-10 text-center text-[#78716C]">Your buyer ledger is empty. Click "Run Live Guided Demo" on Overview or "Load US Trade Sheet".</td>
+                  <td colspan="7" class="px-4 py-10 text-center text-[#8C8479]">Your buyer ledger is empty. Click "Run Live Guided Demo" on Overview or "Load US Trade Sheet".</td>
                 </tr>
               </tbody>
             </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-[#A39B8F]">
+            <div id="paginationInfo" class="font-mono-code">Showing 0 of 0 buyers</div>
+            <div class="flex items-center gap-2">
+              <select id="pageSizeSelect" class="dark-input rounded-lg px-2 py-1.5 text-xs">
+                <option value="50" selected>50 / page</option>
+                <option value="100">100 / page</option>
+                <option value="250">250 / page</option>
+              </select>
+              <button id="btnPrevPage" class="border border-white/15 bg-white/5 hover:bg-white/10 disabled:opacity-35 px-3 py-1.5 rounded-lg font-medium text-[#F5F1E8] transition">Prev</button>
+              <span id="pageNumberLabel" class="font-mono-code px-2 text-[#F5F1E8]">Page 1 / 1</span>
+              <button id="btnNextPage" class="border border-white/15 bg-white/5 hover:bg-white/10 disabled:opacity-35 px-3 py-1.5 rounded-lg font-medium text-[#F5F1E8] transition">Next</button>
+            </div>
           </div>
         </div>
       </section>
@@ -474,25 +499,25 @@
           <div class="lg:col-span-7 glass-card rounded-xl p-5 space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Catalog Outreach Composer</h3>
-                <p class="text-xs text-[#6B655E]">Variables <code class="font-mono-code bg-[#FEF3C7] text-[#92400E] px-1 rounded">{{company_name}}</code> and <code class="font-mono-code bg-[#CCFBF1] text-[#0F766E] px-1 rounded">{{product}}</code> fill per buyer.</p>
+                <h3 class="font-serif-display text-base font-semibold text-[#F5F1E8]">Catalog Outreach Composer</h3>
+                <p class="text-xs text-[#A39B8F]">Variables <code class="font-mono-code bg-amber-500/20 text-amber-300 px-1 rounded">{{company_name}}</code> and <code class="font-mono-code bg-teal-500/20 text-teal-300 px-1 rounded">{{product}}</code> fill per buyer.</p>
               </div>
-              <span class="font-mono-code text-xs bg-[#FFEDD5] text-[#C2410C] px-2.5 py-1 rounded-full font-semibold">
+              <span class="font-mono-code text-xs bg-amber-500/20 text-amber-300 border border-amber-400/30 px-2.5 py-1 rounded-full font-semibold">
                 <span id="selectedCount">0</span> queued
               </span>
             </div>
 
             <form id="outreachForm" class="space-y-3.5">
               <div>
-                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Subject Line</label>
+                <label class="block text-[11px] font-medium text-[#A39B8F] mb-1">Subject Line</label>
                 <input id="emailSubject" type="text" required
                   value="Handcrafted Indian {{product}} — wholesale catalog for {{company_name}}"
-                  class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#C2410C]" />
+                  class="w-full dark-input rounded-lg px-3 py-2 text-sm" />
               </div>
 
               <div>
-                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Message</label>
-                <textarea id="emailBody" rows="7" required class="w-full bg-white border border-[#D6CEC0] rounded-lg px-3 py-2.5 text-sm leading-relaxed focus:outline-none focus:border-[#C2410C]">Hi {{company_name}} buying team,
+                <label class="block text-[11px] font-medium text-[#A39B8F] mb-1">Message</label>
+                <textarea id="emailBody" rows="7" required class="w-full dark-input rounded-lg px-3 py-2.5 text-sm leading-relaxed">Hi {{company_name}} buying team,
 
 I'm reaching out from India—we work directly with artisan workshops making {{product}} and brass home accents for overseas showrooms.
 
@@ -504,16 +529,16 @@ KalaSetu Export Desk, India</textarea>
               </div>
 
               <div>
-                <label class="block text-[11px] font-medium text-[#57534E] mb-1">Product Presentation PDF (Optional)</label>
-                <input id="emailAttachment" type="file" accept=".pdf,.ppt,.pptx" class="text-xs border border-[#D6CEC0] rounded-lg p-2 w-full bg-white" />
+                <label class="block text-[11px] font-medium text-[#A39B8F] mb-1">Product Presentation PDF (Optional)</label>
+                <input id="emailAttachment" type="file" accept=".pdf,.ppt,.pptx" class="text-xs dark-input rounded-lg p-2 w-full" />
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EFECE5]">
-                <label class="flex items-center gap-2 text-xs text-[#44403C] cursor-pointer">
-                  <input id="dryRunToggle" type="checkbox" checked class="accent-[#C2410C] w-4 h-4" />
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                <label class="flex items-center gap-2 text-xs text-[#D6CFC5] cursor-pointer">
+                  <input id="dryRunToggle" type="checkbox" checked class="accent-[#F59E0B] w-4 h-4" />
                   <span><strong>Dry-Run Preview</strong> — log outreach without emailing real contacts</span>
                 </label>
-                <button type="submit" id="btnSendOutreach" class="bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-sm font-medium px-5 py-2.5 rounded-lg transition shadow-sm">
+                <button type="submit" id="btnSendOutreach" class="bg-gradient-to-r from-[#D97706] to-[#B45309] hover:from-[#F59E0B] hover:to-[#D97706] text-[#14110E] text-sm font-semibold px-5 py-2.5 rounded-lg transition shadow-md">
                   Dispatch Outreach
                 </button>
               </div>
@@ -523,38 +548,38 @@ KalaSetu Export Desk, India</textarea>
           <div class="lg:col-span-5 glass-card rounded-xl p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
-                <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Live Buyer Preview</h3>
-                <span class="text-[10px] font-mono-code uppercase bg-[#CCFBF1] text-[#0F766E] px-2 py-0.5 rounded-full font-medium">Real-Time</span>
+                <h3 class="font-serif-display text-base font-semibold text-[#F5F1E8]">Live Buyer Preview</h3>
+                <span class="text-[10px] font-mono-code uppercase bg-teal-500/20 text-teal-300 px-2 py-0.5 rounded-full font-medium">Real-Time</span>
               </div>
-              <div class="bg-white border border-[#E5DDD0] rounded-xl p-4 space-y-2.5 text-xs shadow-inner">
-                <div class="flex gap-2 border-b border-[#EFECE5] pb-2">
-                  <span class="text-[#78716C] w-14 shrink-0">To:</span>
-                  <span id="previewTo" class="font-mono-code text-[#0F766E] break-all">Select a buyer in Buyer Ledger</span>
+              <div class="bg-[#0F0D0B] border border-white/10 rounded-xl p-4 space-y-2.5 text-xs">
+                <div class="flex gap-2 border-b border-white/10 pb-2">
+                  <span class="text-[#8C8479] w-14 shrink-0">To:</span>
+                  <span id="previewTo" class="font-mono-code text-[#2DD4BF] break-all">Select a buyer in Buyer Ledger</span>
                 </div>
-                <div class="flex gap-2 border-b border-[#EFECE5] pb-2">
-                  <span class="text-[#78716C] w-14 shrink-0">Subject:</span>
-                  <span id="previewSubject" class="font-semibold text-[#1C1917]"></span>
+                <div class="flex gap-2 border-b border-white/10 pb-2">
+                  <span class="text-[#8C8479] w-14 shrink-0">Subject:</span>
+                  <span id="previewSubject" class="font-semibold text-[#F5F1E8]"></span>
                 </div>
-                <pre id="previewBody" class="whitespace-pre-wrap font-sans text-[#44403C] leading-relaxed pt-1"></pre>
-                <div id="previewAttachWrap" class="hidden pt-2 border-t border-[#EFECE5]">
-                  <span class="inline-flex items-center gap-1.5 font-mono-code text-[11px] bg-[#FEF3C7] text-[#92400E] px-2.5 py-1 rounded-md">
+                <pre id="previewBody" class="whitespace-pre-wrap font-sans text-[#D6CFC5] leading-relaxed pt-1"></pre>
+                <div id="previewAttachWrap" class="hidden pt-2 border-t border-white/10">
+                  <span class="inline-flex items-center gap-1.5 font-mono-code text-[11px] bg-amber-500/20 text-amber-300 px-2.5 py-1 rounded-md">
                     PDF: <span id="previewAttachName"></span>
                   </span>
                 </div>
               </div>
             </div>
-            <p class="text-[11px] text-[#6B655E]">Anti-spam guardrails automatically skip unverified emails, cap batches at 20, add send delays, and block repeat outreach.</p>
+            <p class="text-[11px] text-[#8C8479]">Anti-spam guardrails automatically skip unverified emails, cap batches at 20, add send delays, and block repeat outreach.</p>
           </div>
         </div>
 
         <div class="glass-card rounded-xl p-5 space-y-3">
           <div>
-            <h3 class="font-serif-display text-base font-semibold text-[#1C1917]">Outreach Dispatch Log</h3>
-            <p class="text-xs text-[#6B655E]">Permanent history of sent emails, dry-run previews, and skipped records</p>
+            <h3 class="font-serif-display text-base font-semibold text-[#F5F1E8]">Outreach Dispatch Log</h3>
+            <p class="text-xs text-[#A39B8F]">Permanent history of sent emails, dry-run previews, and skipped records</p>
           </div>
-          <div class="overflow-x-auto max-h-80 border border-[#E5DDD0] rounded-xl bg-white">
+          <div class="overflow-x-auto max-h-80 border border-white/10 rounded-xl bg-[#120F0D]/80">
             <table class="min-w-full text-xs text-left">
-              <thead class="bg-[#FAF6EE] text-[#6B655E] uppercase text-[10px] sticky top-0 border-b border-[#E5DDD0]">
+              <thead class="bg-white/5 text-[#A39B8F] uppercase text-[10px] sticky top-0 border-b border-white/10">
                 <tr>
                   <th class="px-3 py-2.5">Buyer & Email</th>
                   <th class="px-3 py-2.5">Subject</th>
@@ -563,9 +588,9 @@ KalaSetu Export Desk, India</textarea>
                   <th class="px-3 py-2.5">Timestamp</th>
                 </tr>
               </thead>
-              <tbody id="historyTableBody" class="divide-y divide-[#F0EAE0] bg-white">
+              <tbody id="historyTableBody" class="divide-y divide-white/5">
                 <tr>
-                  <td colspan="5" class="px-4 py-8 text-center text-[#78716C]">No outreach logged yet.</td>
+                  <td colspan="5" class="px-4 py-8 text-center text-[#8C8479]">No outreach logged yet.</td>
                 </tr>
               </tbody>
             </table>
@@ -576,54 +601,54 @@ KalaSetu Export Desk, India</textarea>
   </div>
 
   <!-- Slide-over Buyer Inspector Drawer -->
-  <div id="buyerDrawer" class="drawer-backdrop fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px] flex justify-end">
-    <div class="drawer-panel w-full max-w-md bg-white h-full shadow-2xl border-l border-[#E2DACD] flex flex-col justify-between">
+  <div id="buyerDrawer" class="drawer-backdrop fixed inset-0 z-40 bg-black/65 backdrop-blur-sm flex justify-end">
+    <div class="drawer-panel w-full max-w-md bg-[#161310] h-full shadow-2xl border-l border-white/10 flex flex-col justify-between">
       <div class="p-6 space-y-5 overflow-y-auto">
-        <div class="flex items-start justify-between gap-3 border-b border-[#EFECE5] pb-4">
+        <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
           <div>
-            <span id="drawerSource" class="text-[10px] font-mono-code uppercase tracking-wider text-[#0F766E] font-semibold"></span>
-            <h3 id="drawerCompany" class="font-serif-display text-xl font-semibold text-[#1C1917] mt-0.5"></h3>
-            <p id="drawerLocation" class="text-xs text-[#6B655E] mt-1"></p>
+            <span id="drawerSource" class="text-[10px] font-mono-code uppercase tracking-wider text-[#2DD4BF] font-semibold"></span>
+            <h3 id="drawerCompany" class="font-serif-display text-xl font-semibold text-[#F5F1E8] mt-0.5"></h3>
+            <p id="drawerLocation" class="text-xs text-[#A39B8F] mt-1"></p>
           </div>
-          <button id="btnCloseDrawer" class="text-[#6B655E] hover:text-[#1C1917] p-1 rounded-lg">
+          <button id="btnCloseDrawer" class="text-[#A39B8F] hover:text-white p-1 rounded-lg">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
         <div class="space-y-3 text-xs">
-          <div class="flex items-center justify-between bg-[#FAF7F1] border border-[#E8E1D5] rounded-lg p-3">
+          <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-lg p-3">
             <div>
-              <p class="text-[10px] uppercase text-[#6B655E]">Email</p>
-              <p id="drawerEmail" class="font-mono-code text-[#1C1917] mt-0.5"></p>
+              <p class="text-[10px] uppercase text-[#8C8479]">Email</p>
+              <p id="drawerEmail" class="font-mono-code text-[#F5F1E8] mt-0.5"></p>
             </div>
-            <button id="btnCopyEmail" class="text-[11px] font-semibold text-[#C2410C] hover:underline">Copy</button>
+            <button id="btnCopyEmail" class="text-[11px] font-semibold text-amber-400 hover:underline">Copy</button>
           </div>
 
-          <div class="flex items-center justify-between bg-[#FAF7F1] border border-[#E8E1D5] rounded-lg p-3">
+          <div class="flex items-center justify-between bg-white/5 border border-white/10 rounded-lg p-3">
             <div>
-              <p class="text-[10px] uppercase text-[#6B655E]">Phone</p>
-              <p id="drawerPhone" class="font-mono-code text-[#1C1917] mt-0.5"></p>
+              <p class="text-[10px] uppercase text-[#8C8479]">Phone</p>
+              <p id="drawerPhone" class="font-mono-code text-[#F5F1E8] mt-0.5"></p>
             </div>
-            <button id="btnCopyPhone" class="text-[11px] font-semibold text-[#C2410C] hover:underline">Copy</button>
+            <button id="btnCopyPhone" class="text-[11px] font-semibold text-amber-400 hover:underline">Copy</button>
           </div>
 
-          <div class="bg-[#FAF7F1] border border-[#E8E1D5] rounded-lg p-3">
-            <p class="text-[10px] uppercase text-[#6B655E]">Contact & Website</p>
-            <p id="drawerContact" class="text-[#1C1917] font-medium mt-0.5"></p>
-            <a id="drawerWebsite" href="#" target="_blank" class="text-[#0F766E] hover:underline break-all block mt-1"></a>
+          <div class="bg-white/5 border border-white/10 rounded-lg p-3">
+            <p class="text-[10px] uppercase text-[#8C8479]">Contact & Website</p>
+            <p id="drawerContact" class="text-[#F5F1E8] font-medium mt-0.5"></p>
+            <a id="drawerWebsite" href="#" target="_blank" class="text-[#2DD4BF] hover:underline break-all block mt-1"></a>
           </div>
 
-          <div class="bg-[#FAF7F1] border border-[#E8E1D5] rounded-lg p-3 space-y-1.5">
-            <p class="text-[10px] uppercase text-[#6B655E]">Qualification Notes</p>
+          <div class="bg-white/5 border border-white/10 rounded-lg p-3 space-y-1.5">
+            <p class="text-[10px] uppercase text-[#8C8479]">Qualification Notes</p>
             <div id="drawerBadges" class="flex flex-wrap gap-1.5"></div>
-            <p id="drawerReason" class="text-[#44403C] leading-relaxed pt-1"></p>
+            <p id="drawerReason" class="text-[#D6CFC5] leading-relaxed pt-1"></p>
           </div>
         </div>
       </div>
 
-      <div class="p-4 border-t border-[#E5DDD0] bg-[#FAF7F1] flex items-center justify-between">
-        <button id="btnDrawerDelete" class="text-xs font-medium text-[#9F1239] hover:underline">Remove Buyer</button>
-        <button id="btnDrawerQueue" class="bg-gradient-to-r from-[#C2410C] to-[#B45309] hover:from-[#9A3412] hover:to-[#92400E] text-white text-xs font-medium px-4 py-2 rounded-lg transition">Queue for Outreach</button>
+      <div class="p-4 border-t border-white/10 bg-black/30 flex items-center justify-between">
+        <button id="btnDrawerDelete" class="text-xs font-medium text-rose-400 hover:underline">Remove Buyer</button>
+        <button id="btnDrawerQueue" class="bg-gradient-to-r from-[#D97706] to-[#B45309] hover:from-[#F59E0B] hover:to-[#D97706] text-[#14110E] text-xs font-semibold px-4 py-2 rounded-lg transition">Queue for Outreach</button>
       </div>
     </div>
   </div>
