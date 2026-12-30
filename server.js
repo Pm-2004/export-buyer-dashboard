@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { parse } = require('csv-parse/sync');
 
-const { initDb, run, get, all, insertLead } = require('./db');
+const { initDb, run, get, all, insertLead } = require('./sql');
 const { discoverBuyers } = require('./services/discoveryService');
 const { validateEmail } = require('./services/validatorService');
 const { classifyLeads } = require('./services/geminiService');
