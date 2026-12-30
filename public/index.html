@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Export Buyer Discovery & Outreach Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">Export Buyer Discovery & Outreach Dashboard</h1>
+        <p class="text-xs text-slate-300">API Discovery • Website Scraping • MX Validation • Gemini AI B2B Classification • Gmail Outreach</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnSeedDemo" class="bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
+          Load Sample Data
+        </button>
+        <a href="/api/export-csv" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
+          Export CSV
+        </a>
+        <button id="btnReset" class="bg-slate-700 hover:bg-rose-600 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
+          Reset DB
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Status Banner -->
+    <div id="statusBanner" class="hidden rounded-lg px-4 py-3 text-sm font-medium border"></div>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-medium text-slate-500 uppercase">Total Leads</p>
+        <p id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-medium text-slate-500 uppercase">Valid Emails</p>
+        <p id="kpiValid" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-medium text-slate-500 uppercase">B2B Buyers (AI)</p>
+        <p id="kpiB2b" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-medium text-slate-500 uppercase">Duplicates Blocked</p>
+        <p id="kpiDupes" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 col-span-2 md:col-span-1">
+        <p class="text-xs font-medium text-slate-500 uppercase">Emails Sent</p>
+        <p id="kpiSent" class="text-2xl font-bold text-sky-600 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Discovery + Chart -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Buyer Discovery & CSV Import -->
+      <div class="lg:col-span-2 bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-5">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">1. Automated Buyer Discovery (API + Scraper)</h2>
+          <p class="text-xs text-slate-500 mb-3">Narrow by Country → State → City to find showrooms, wholesalers, and wellness stores.</p>
+          <form id="discoverForm" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <input id="inputProduct" type="text" value="Singing Bowls" placeholder="Product (e.g. Singing Bowls)" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input id="inputCountry" type="text" value="United States" placeholder="Country" required class="border rounded-lg px-3 py-2 text-sm" />
+            <input id="inputState" type="text" value="Texas" placeholder="State (optional)" class="border rounded-lg px-3 py-2 text-sm" />
+            <input id="inputCity" type="text" value="Houston" placeholder="City (optional)" class="border rounded-lg px-3 py-2 text-sm" />
+            <div class="sm:col-span-2 md:col-span-4 flex items-center gap-3">
+              <button type="submit" id="btnDiscover" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                Discover Buyers
+              </button>
+              <span class="text-xs text-slate-500">Uses SerpApi Google Maps + scrapes websites for emails</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="border-t pt-4">
+          <h2 class="text-base font-semibold text-slate-900">Or Upload Manual Lead List (CSV)</h2>
+          <p class="text-xs text-slate-500 mb-2">Import leads gathered manually from LinkedIn, Google Maps, or ImportYeti.</p>
+          <form id="csvForm" class="flex flex-wrap items-center gap-3">
+            <input id="csvFile" type="file" accept=".csv" required class="text-sm border rounded-lg p-1.5 bg-slate-50" />
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+              Import CSV
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Pipeline Chart -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Pipeline Overview</h2>
+          <p class="text-xs text-slate-500 mb-3">Live breakdown of lead quality & outreach</p>
+        </div>
+        <div class="h-52">
+          <canvas id="pipelineChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leads Table & Processing Actions -->
+    <section class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">2. Buyer Database, Validation & Gemini AI Classification</h2>
+          <p class="text-xs text-slate-500">Validate MX records, classify B2B buyers with Gemini AI, then select leads for outreach.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnValidate" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
+            Validate Emails (MX)
+          </button>
+          <button id="btnClassify" class="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition">
+            Classify with Gemini AI
+          </button>
+          <button id="btnSelectB2b" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-medium px-3 py-2 rounded-lg transition">
+            Select Valid B2B
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <input id="filterSearch" type="text" placeholder="Search company, email, city..." class="border rounded-lg px-3 py-2 text-sm" />
+        <select id="filterEmailStatus" class="border rounded-lg px-3 py-2 text-sm">
+          <option value="ALL">All Email Statuses</option>
+          <option value="Valid">Valid</option>
+          <option value="Invalid">Invalid</option>
+          <option value="Pending">Pending</option>
+          <option value="Missing">Missing</option>
+        </select>
+        <select id="filterAi" class="border rounded-lg px-3 py-2 text-sm">
+          <option value="ALL">All AI Classifications</option>
+          <option value="B2B_BUYER">B2B Buyer</option>
+          <option value="INDIVIDUAL">Individual</option>
+          <option value="IRRELEVANT">Irrelevant</option>
+          <option value="Unclassified">Unclassified</option>
+        </select>
+        <select id="filterOutreach" class="border rounded-lg px-3 py-2 text-sm">
+          <option value="ALL">All Outreach Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Sent">Sent</option>
+          <option value="Failed">Failed</option>
+        </select>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto border rounded-lg">
+        <table class="min-w-full text-sm text-left">
+          <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+            <tr>
+              <th class="px-3 py-3"><input id="selectAllCheckbox" type="checkbox" /></th>
+              <th class="px-3 py-3">Company & Source</th>
+              <th class="px-3 py-3">Contact & Email</th>
+              <th class="px-3 py-3">Location & Product</th>
+              <th class="px-3 py-3">Email Status</th>
+              <th class="px-3 py-3">Gemini AI Classification</th>
+              <th class="px-3 py-3">Outreach</th>
+              <th class="px-3 py-3">Action</th>
+            </tr>
+          </thead>
+          <tbody id="leadsTableBody" class="divide-y divide-slate-200 bg-white">
+            <tr>
+              <td colspan="8" class="px-4 py-8 text-center text-slate-400">No leads yet. Click "Load Sample Data" or run a discovery search above.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Outreach + Email History -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Gmail Sender -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">3. Gmail Outreach Module (with PDF Presentation)</h2>
+          <p class="text-xs text-slate-500">Use placeholders <code class="bg-slate-100 px-1 rounded">{{company_name}}</code> and <code class="bg-slate-100 px-1 rounded">{{product}}</code>. Invalid & already-sent leads are automatically skipped.</p>
+        </div>
+
+        <form id="outreachForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Subject</label>
+            <input id="emailSubject" type="text" required
+              value="Wholesale Partnership Inquiry – Authentic Indian {{product}} for {{company_name}}"
+              class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Message Body</label>
+            <textarea id="emailBody" rows="6" required class="w-full border rounded-lg px-3 py-2 text-sm">Hello {{company_name}} Team,
+
+We are an Indian export partner specializing in handcrafted {{product}} and home decor items tailored for international showrooms and retailers.
+
+I have attached our product presentation PDF with catalog details and wholesale pricing. Would you be open to a quick call or sample request this week?
+
+Best regards,
+Export Sales Team</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Attach Product Presentation PDF (Optional)</label>
+            <input id="emailAttachment" type="file" accept=".pdf,.ppt,.pptx" class="text-sm border rounded-lg p-1.5 w-full bg-slate-50" />
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+              <input id="dryRunToggle" type="checkbox" checked class="rounded" />
+              <span><strong>Dry-Run Mode</strong> (Preview only, don't send real emails)</span>
+            </label>
+          </div>
+          <button type="submit" id="btnSendOutreach" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition">
+            Send Outreach (<span id="selectedCount">0</span> Selected)
+          </button>
+        </form>
+      </div>
+
+      <!-- Email History -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-3">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">4. Email Outreach History</h2>
+          <p class="text-xs text-slate-500">Audit log of all sent, dry-run, skipped, and failed outreach attempts</p>
+        </div>
+        <div class="overflow-x-auto max-h-96 border rounded-lg">
+          <table class="min-w-full text-xs text-left">
+            <thead class="bg-slate-100 text-slate-600 uppercase sticky top-0">
+              <tr>
+                <th class="px-3 py-2">Company / Email</th>
+                <th class="px-3 py-2">Attachment</th>
+                <th class="px-3 py-2">Status</th>
+                <th class="px-3 py-2">Time</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-200 bg-white">
+              <tr>
+                <td colspan="4" class="px-3 py-6 text-center text-slate-400">No outreach history yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
